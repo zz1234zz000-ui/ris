@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Stock - Black & Green Theme</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.0/css/all.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        :root { --theme-color: #00fbff; --bg-dark: #000000; }
+        body { margin: 0; background: var(--bg-dark); font-family: 'Kanit', sans-serif; color: #fff; min-height: 100vh; transition: 0.3s; }
+
+        .admin-nav-container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
+        .btn-back-link { color: var(--theme-color); text-decoration: none; font-size: 13px; margin-bottom: 15px; display: inline-flex; align-items: center; gap: 5px; opacity: 0.7; transition: 0.3s; }
+        .header-box-mini { border: 1px solid var(--theme-color); border-radius: 15px; padding: 20px; display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.02); margin-bottom: 25px; }
+        .header-icon-mini { width: 45px; height: 45px; background: var(--theme-color); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #000; }
+
+        /* ITEM CARDS */
+        .preview-item-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 15px; padding: 18px 25px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .action-group { display: flex; gap: 8px; }
+        .btn-mini { background: #111; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 14px; color: #fff; cursor: pointer; transition: 0.2s; font-size: 14px; }
+        .btn-save-charcoal { width: 100%; background: #151515; color: #ffffff; border: 1.5px solid #333; padding: 16px; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s; margin-top: 15px; }
+
+        /* MODALS */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; z-index: 1000; backdrop-filter: blur(10px); }
+        .modal-card { width: 480px; background: #080808; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 30px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); box-sizing: border-box; max-height: 90vh; overflow-y: auto; }
+        .p-input, .p-textarea { width: 100%; background: #000; border: 1px solid #222; padding: 14px; color: #fff; border-radius: 12px; outline: none; box-sizing: border-box; font-family: 'Kanit'; margin-top: 5px; }
+
+        .image-preview-box { width: 100%; height: 200px; background: #000; border: 1px dashed #333; border-radius: 12px; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; transition: 0.3s; position: relative; }
+        .image-preview-box img { width: 100%; height: 100%; object-fit: contain; display: none; }
+        .image-preview-box i { color: #333; font-size: 50px; }
+
+        /* --- [NEW] UI แจ้งเตือนบันทึกสำเร็จ (เส้นโหลดเขียวอ่อน) --- */
+        .save-loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; z-index: 10000; }
+        .save-loader-card { width: 450px; background: #fff; padding: 40px; border-radius: 5px; text-align: center; }
+        .save-progress-bg { width: 100%; height: 4px; background: #eee; border-radius: 10px; overflow: hidden; position: relative; margin-top: 20px; }
+        .save-progress-line { position: absolute; right: 0; top: 0; height: 100%; width: 100%; background: #90ee90; transition: width 2s linear; }
+
+        .drop-box { position: relative; margin-top: 5px; }
+        .drop-trigger { background: #000; border: 1px solid #222; padding: 14px 15px; border-radius: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .drop-menu { position: absolute; top: 110%; left: 0; width: 100%; background: #0a0a0a; border: 1px solid #222; border-radius: 12px; z-index: 100; display: none; opacity: 0; transform: translateY(-10px); transition: 0.3s; max-height: 200px; overflow-y: auto; }
+        .drop-menu.show { display: block; opacity: 1; transform: translateY(0); }
+        .drop-item { padding: 12px 15px; cursor: pointer; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #111; font-size: 14px; }
+        
+        .type-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 5px; }
+        .type-box { background: #000; border: 1px solid #222; padding: 10px 5px; border-radius: 10px; text-align: center; cursor: pointer; }
+        .type-box.active { border-color: var(--theme-color); background: rgba(255,255,255,0.02); }
+        .type-box span { font-size: 9px; color: #555; display: block; }
+    </style>
+</head>
+<body>
+
+    <div id="save-loader" class="save-loader-overlay">
+        <div class="save-loader-card">
+            <i class="fa-solid fa-circle-check" style="color:#28a745; font-size:60px;"></i>
+            <div style="color:#000; font-size:20px; margin-top:15px; font-weight:500;">บันทึกข้อมูลสำเร็จ</div>
+            <div class="save-progress-bg"><div id="save-line" class="save-progress-line"></div></div>
+        </div>
+    </div>
+
+    <div class="admin-nav-container">
+        <a href="admin.html" class="btn-back-link"><i class="fa-light fa-arrow-left-long"></i> กลับไปหน้าจัดการ</a>
+        <div class="header-box-mini">
+            <div class="header-icon-mini"><i class="fa-light fa-box-open-full"></i></div>
+            <h2 style="margin:0; font-size: 18px;">จัดการคลังสต๊อกสินค้า</h2>
+        </div>
+        <button onclick="openItemModal()" class="btn-save-charcoal" style="width:auto; padding:12px 30px; margin-bottom:20px;">+ เพิ่มสินค้าใหม่</button>
+        <div id="items-list-container"></div>
+    </div>
+
+    <div id="itemModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 id="modal_title" style="margin:0 0 15px 0;">ข้อมูลสินค้า</h3>
+            <div class="image-preview-box" id="preview_box" onclick="document.getElementById('file_input').click()">
+                <i class="fa-light fa-image"></i>
+                <img id="img_render" src="" alt="">
+            </div>
+            <input type="file" id="file_input" accept="image/*" style="display:none;" onchange="handleImageUpload(this)">
+
+            <div style="margin-bottom:12px;">
+                <label style="font-size:11px; color:#444;">เลือกหมวดหมู่</label>
+                <div class="drop-box">
+                    <div class="drop-trigger" onclick="toggleDrop()"><span id="sel-txt">เลือกหมวดหมู่...</span><i class="fa-light fa-chevron-down"></i></div>
+                    <div id="drop-menu" class="drop-menu"></div>
+                </div>
+                <input type="hidden" id="i_category">
+            </div>
+
+            <div style="margin-bottom:12px;">
+                <label style="font-size:11px; color:#444;">ชื่อสินค้า</label>
+                <input type="text" id="i_name" class="p-input" placeholder="ระบุชื่อสินค้า...">
+            </div>
+
+            <div style="margin-bottom:12px;">
+                <label style="font-size:11px; color:#444;">คำอธิบายสินค้า</label>
+                <textarea id="i_desc" class="p-textarea" style="height:80px;" placeholder="รายละเอียดสินค้าเพิ่มเติม..."></textarea>
+            </div>
+
+            <div style="margin-bottom:12px;">
+                <label style="font-size:11px; color:#444;">ราคาสินค้า (บาท)</label>
+                <input type="number" id="i_price" class="p-input" placeholder="เช่น 150">
+            </div>
+            
+            <input type="hidden" id="i_img">
+
+            <div style="margin-bottom:12px;">
+                <label style="font-size:11px; color:#444;">รูปแบบการขาย</label>
+                <div class="type-grid">
+                    <div class="type-box" onclick="setType('สุ่ม (เกลือ)', this)" id="t_salt"><i class="fa-light fa-dice" style="color:#ff9f43;"></i><span>สุ่ม (เกลือ)</span></div>
+                    <div class="type-box active" onclick="setType('ไม่มีเกลือ', this)" id="t_none"><i class="fa-light fa-star" style="color:var(--theme-color);"></i><span>ไม่มีเกลือ</span></div>
+                    <div class="type-box" onclick="setType('สุ่ม (ไม่มีเกลือ)', this)" id="t_random"><i class="fa-light fa-gem" style="color:#a777e3;"></i><span>สุ่ม (ไม่มีเกลือ)</span></div>
+                </div>
+                <input type="hidden" id="i_type" value="ไม่มีเกลือ">
+            </div>
+            <button onclick="saveItem()" class="btn-save-charcoal">บันทึกข้อมูลสินค้า</button>
+            <center><button onclick="closeModal('itemModal')" style="background:none; border:none; color:#444; margin-top:15px; cursor:pointer;">ยกเลิก</button></center>
+        </div>
+    </div>
+
+    <div id="stockModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3><i class="fa-light fa-layer-plus" style="color:#28a745;"></i> เติมสต๊อกสินค้า</h3>
+            <textarea id="stock_input" class="p-textarea" style="height:250px;" placeholder="1 บรรทัด = 1 ชิ้น"></textarea>
+            <button onclick="confirmAddStock()" class="btn-save-charcoal">ยืนยันการเติม</button>
+            <center><button onclick="closeModal('stockModal')" style="background:none; border:none; color:#444; margin-top:15px; cursor:pointer;">ปิด</button></center>
+        </div>
+    </div>
+
+    <div id="viewModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3>รายการสต๊อกคงเหลือ</h3>
+            <div id="view_content" style="max-height:300px; overflow-y:auto; margin-bottom:15px;"></div>
+            <button onclick="closeModal('viewModal')" class="btn-save-charcoal">ปิดหน้าต่าง</button>
+        </div>
+    </div>
+
+    <script>
+        let items = JSON.parse(localStorage.getItem('site_items')) || [];
+        let cats = JSON.parse(localStorage.getItem('site_categories')) || [];
+        let editIdx = null, currentSIdx = null;
+
+        const swalConfig = { width: '450px', background: '#fff', color: '#000', borderRadius: '5px' };
+
+        function syncTheme() {
+            const mc = localStorage.getItem('main-color') || '#00fbff';
+            const uc = localStorage.getItem('ui-color') || '#000000';
+            document.documentElement.style.setProperty('--theme-color', mc);
+            document.documentElement.style.setProperty('--bg-dark', uc);
+        }
+
+        // --- ระบบแจ้งเตือนค่าเขียวเซฟ (เส้นโหลด) ---
+        function showGreenSave() {
+            const loader = document.getElementById('save-loader');
+            const line = document.getElementById('save-line');
+            line.style.transition = 'none'; line.style.width = '100%';
+            loader.style.display = 'flex';
+            setTimeout(() => { line.style.transition = 'width 2s linear'; line.style.width = '0%'; }, 50);
+            setTimeout(() => location.reload(), 2100);
+        }
+
+        function handleImageUpload(input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.src = e.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        const maxWidth = 1280; 
+                        const scale = maxWidth / img.width;
+                        canvas.width = maxWidth; canvas.height = img.height * scale;
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        const base64 = canvas.toDataURL('image/jpeg', 0.7);
+                        document.getElementById('i_img').value = base64;
+                        updatePreview(base64);
+                    };
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function updatePreview(url) {
+            const img = document.getElementById('img_render');
+            const icon = document.querySelector('#preview_box i');
+            if(url) { img.src = url; img.style.display = 'block'; icon.style.display = 'none'; } 
+            else { img.style.display = 'none'; icon.style.display = 'block'; }
+        }
+
+        function renderItems() {
+            const container = document.getElementById('items-list-container');
+            container.innerHTML = items.map((item, idx) => `
+                <div class="preview-item-card">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <img src="${item.img || ''}" style="width:45px; height:45px; border-radius:10px; object-fit:cover; border:1px solid #222;">
+                        <div>
+                            <span style="font-size:10px; color:var(--theme-color); font-weight:700;">${item.category}</span>
+                            <span style="display:block; font-weight:700;">${item.name}</span>
+                            <span style="font-size:11px; color:#888;">ราคา: <b style="color:#fff;">${item.price || 0}</b> บาท | สต๊อก: <b style="color:var(--theme-color);">${item.stock ? item.stock.length : 0}</b></span>
+                        </div>
+                    </div>
+                    <div class="action-group">
+                        <button class="btn-mini" onclick="openItemModal(${idx})"><i class="fa-light fa-edit"></i></button>
+                        <button class="btn-mini" onclick="openStockModal(${idx})"><i class="fa-light fa-plus"></i></button>
+                        <button class="btn-mini" onclick="openViewStock(${idx})"><i class="fa-light fa-eye"></i></button>
+                        <button class="btn-mini" onclick="askDelete('item', ${idx})"><i class="fa-light fa-trash" style="color:#ff4444;"></i></button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function openItemModal(idx = null) {
+            editIdx = idx;
+            if(idx !== null) {
+                const it = items[idx];
+                document.getElementById('i_name').value = it.name;
+                document.getElementById('i_desc').value = it.description || '';
+                document.getElementById('i_price').value = it.price || '';
+                document.getElementById('i_img').value = it.img || '';
+                updatePreview(it.img);
+                document.getElementById('i_category').value = it.category;
+                document.getElementById('sel-txt').innerText = it.category;
+            } else {
+                document.getElementById('i_name').value = ''; document.getElementById('i_desc').value = '';
+                document.getElementById('i_price').value = ''; document.getElementById('i_img').value = '';
+                updatePreview(''); document.getElementById('sel-txt').innerText = "เลือกหมวดหมู่...";
+            }
+            document.getElementById('itemModal').style.display = 'block';
+        }
+
+        function saveItem() {
+            const d = { 
+                name: document.getElementById('i_name').value, 
+                description: document.getElementById('i_desc').value,
+                price: document.getElementById('i_price').value,
+                img: document.getElementById('i_img').value, 
+                category: document.getElementById('i_category').value, 
+                type: document.getElementById('i_type').value, 
+                stock: editIdx !== null ? items[editIdx].stock : [] 
+            };
+            // --- [NEW] เตือนใส่ข้อมูลให้ครบ ---
+            if(!d.name || !d.category || !d.price) {
+                return Swal.fire({ ...swalConfig, icon: 'warning', title: 'แจ้งเตือน', text: 'กรุณากรอกข้อมูลให้ครบ (ชื่อ, ราคา, หมวดหมู่)' });
+            }
+            if(editIdx !== null) items[editIdx] = d; else items.push(d);
+            localStorage.setItem('site_items', JSON.stringify(items));
+            showGreenSave(); // เรียกค่าเขียวเซฟ
+        }
+
+        function openStockModal(idx) { currentSIdx = idx; document.getElementById('stock_input').value = ''; document.getElementById('stockModal').style.display = 'block'; }
+        function confirmAddStock() {
+            const lines = document.getElementById('stock_input').value.split('\n').filter(l => l.trim() !== '');
+            items[currentSIdx].stock = [...(items[currentSIdx].stock || []), ...lines];
+            localStorage.setItem('site_items', JSON.stringify(items));
+            showGreenSave(); // เรียกค่าเขียวเซฟ
+        }
+
+        function openViewStock(idx) {
+            currentSIdx = idx;
+            const s = items[idx].stock || [];
+            document.getElementById('view_content').innerHTML = s.map((v, i) => `
+                <div style="display:flex; justify-content:space-between; padding:10px; background:#050505; border-radius:8px; margin-bottom:5px; font-size:13px; border:1px solid #111;">
+                    <span>${v}</span><i class="fa-light fa-trash" onclick="askDelete('stock', ${idx}, ${i})" style="cursor:pointer; color:#ff4444;"></i>
+                </div>`).join('') || 'ไม่มีสต๊อก';
+            document.getElementById('viewModal').style.display = 'block';
+        }
+
+        // --- [NEW] ระบบถามลบ กล่องขาว 450px ---
+        function askDelete(type, idx, sIdx = null) {
+            Swal.fire({
+                ...swalConfig,
+                title: 'ยืนยันการลบ?',
+                text: "ลบแล้วข้อมูลจะหายไปถาวรนะพี่!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ff0000',
+                confirmButtonText: 'ยืนยันการลบ',
+                cancelButtonText: 'ยกเลิก'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    if(type === 'item') items.splice(idx, 1); else items[idx].stock.splice(sIdx, 1);
+                    localStorage.setItem('site_items', JSON.stringify(items));
+                    showGreenSave(); // ลบเสร็จก็ขึ้นเขียวแจ้งเตือน
+                }
+            });
+        }
+
+        function toggleDrop() { const m = document.getElementById('drop-menu'); m.classList.toggle('show'); m.innerHTML = cats.map(c => `<div class="drop-item" onclick="selectCat('${c.name}')">${c.name}</div>`).join(''); }
+        function selectCat(n) { document.getElementById('sel-txt').innerText = n; document.getElementById('i_category').value = n; document.getElementById('drop-menu').classList.remove('show'); }
+        function setType(v, el) { document.querySelectorAll('.type-box').forEach(b => b.classList.remove('active')); el.classList.add('active'); document.getElementById('i_type').value = v; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        window.onload = () => { syncTheme(); renderItems(); };
+    </script>
+</body>
+</html>

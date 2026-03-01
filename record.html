@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ประวัติการสั่งซื้อ - RIS STORE</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.0/css/all.css">
+
+    <style>
+        :root {
+            --main-color: #3b82f6; /* สีน้ำเงินหลัก ปรับเปลี่ยนได้ */
+            --bg-dark: #000000;
+            --card-bg: #0c0c0c;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-muted: #888888;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            margin: 0;
+            padding: 0;
+            font-family: 'Kanit', sans-serif;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* --- ส่วนที่เว้นระยะห่างไว้สำหรับเมนูของพี่ --- */
+        .rex-history-wrapper { 
+            max-width: 1000px; 
+            margin: 120px auto 50px auto; /* เว้นด้านบนไว้ 120px สำหรับ Navbar */
+            padding: 0 20px; 
+        }
+
+        /* Header Section */
+        .rex-sub-title { color: var(--main-color); font-size: 0.8rem; font-weight: 600; letter-spacing: 1px; margin-bottom: 5px; }
+        .rex-main-title { font-size: 2.2rem; margin: 0; font-weight: 600; }
+        .rex-desc-text { color: var(--text-muted); font-size: 0.95rem; margin-top: 5px; }
+        .rex-divider { border: 0; border-top: 1px solid var(--border-color); margin: 30px 0; }
+
+        /* Tab Switcher */
+        .rex-tab-container { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 15px; padding: 10px; margin-bottom: 25px; }
+        .rex-tab-inner { display: flex; gap: 10px; }
+        .rex-tab-btn { background: transparent; border: 0; color: var(--text-muted); padding: 10px 20px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-family: 'Kanit'; transition: 0.3s; }
+        .rex-tab-btn.active { background: var(--main-color); color: white; }
+
+        /* Filter & Search */
+        .rex-filter-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 15px; padding: 20px; margin-bottom: 25px; }
+        .rex-search-box { background: #000; border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 15px; display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+        .rex-search-box input { background: transparent; border: 0; color: white; width: 100%; outline: none; font-family: 'Kanit'; }
+        .rex-filter-footer { display: flex; justify-content: space-between; align-items: center; }
+        .rex-show-count { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.9rem; }
+        .rex-badge { background: #1a1a1a; padding: 2px 10px; border-radius: 5px; color: #fff; }
+        .rex-btn-copy-all { background: #1a1a1a; border: 1px solid var(--border-color); color: #fff; padding: 10px 18px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 8px; transition: 0.3s; }
+        .rex-btn-copy-all:hover { border-color: var(--main-color); }
+
+        /* Data Table */
+        .rex-table-container { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 15px; overflow: hidden; }
+        .rex-history-table { width: 100%; border-collapse: collapse; }
+        .rex-history-table th { padding: 18px; color: var(--text-muted); font-weight: 400; font-size: 0.85rem; border-bottom: 1px solid var(--border-color); text-align: center; }
+        .rex-history-table td { padding: 20px 15px; border-bottom: 1px solid var(--border-color); text-align: center; font-size: 0.9rem; color: #eee; }
+        .rex-id-tag { background: #1a1a1a; padding: 4px 10px; border-radius: 5px; color: var(--text-muted); font-size: 0.8rem; }
+        .rex-view-btn { background: #1a1a1a; border: 1px solid var(--border-color); color: #fff; padding: 8px 15px; border-radius: 10px; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; font-size: 0.75rem; transition: 0.3s; }
+        .rex-view-btn:hover { background: #222; border-color: #555; }
+
+        /* --- Modals --- */
+        .rex-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 10000; }
+        .rex-modal-card { background: #000; border: 1px solid var(--border-color); width: 90%; max-width: 450px; border-radius: 20px; padding: 30px; position: relative; text-align: center; }
+        .rex-modal-title { font-size: 1.8rem; margin-bottom: 20px; color: #fff; }
+        .rex-modal-body { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 15px; padding: 25px; margin-bottom: 20px; }
+        .rex-gift-val { font-size: 1.4rem; font-weight: 600; color: #fff; word-break: break-all; }
+        .rex-modal-btn { background: var(--main-color); color: #fff; border: 0; width: 100%; padding: 15px; border-radius: 12px; cursor: pointer; font-family: 'Kanit'; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+        /* Success Tic (สีขาวสะอาดตา) */
+        .success-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.95); display:none; align-items:center; justify-content:center; z-index:20000; text-align:center; }
+        .success-card { background:#fff; padding:40px; border-radius:15px; width:90%; max-width:400px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .success-checkmark { width: 80px; height: 80px; margin: 0 auto 20px auto; position: relative; border-radius: 50%; border: 4px solid #f0f0f0; }
+        .success-checkmark::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 4px solid #A5DC86; border-left-color: transparent; border-bottom-color: transparent; animation: rotate 0.6s linear forwards; }
+        .check-line { height: 5px; background: #A5DC86; display: block; border-radius: 2px; position: absolute; z-index: 10; }
+        .line-tip { top: 46px; left: 14px; width: 25px; transform: rotate(45deg); }
+        .line-long { top: 38px; right: 8px; width: 47px; transform: rotate(-45deg); }
+        .success-card h1 { color:#595959; margin: 0 0 10px 0; font-size: 2rem; }
+        .success-card p { color:#545454; margin-bottom: 25px; }
+        .btn-ok { background:#7066e0; color:#fff; border:0; padding:12px 40px; border-radius:8px; cursor:pointer; font-size: 1.1rem; }
+
+        @keyframes rotate { from { transform: rotate(-45deg); } to { transform: rotate(315deg); } }
+    </style>
+</head>
+<body>
+
+
+
+
+<div id="rex-system-root" style="position: relative; z-index: 9999;">
+    
+    <script>
+        /* Turbo Color Sync - ทำงานทันทีที่อ่านถึงบรรทัดนี้ */
+        (function turboInit() {
+            const savedColor = localStorage.getItem('main-color') || '#ff0000';
+            const savedName = localStorage.getItem('site-name') || 'RIS STORE';
+            document.documentElement.style.setProperty('--main-color', savedColor);
+            
+            // สร้าง Style สำหรับจัดการเมนูเก่าทันที (ไม่ต้องรอ JS ลบ)
+            const style = document.createElement('style');
+            style.innerHTML = `
+                :root { --main-color: ${savedColor}; --ui-color: #000000; --icon-pink: #ff8e8e; --icon-green: #4ade80; --icon-orange: #fbbf24; --icon-blue: #60a5fa; }
+                .navbar, .menu-wrapper, nav:not(#rex-nav), .sidebar, #m-wrapper, .top-nav, .mobile-toggle, .header-main { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+            `;
+            document.head.appendChild(style);
+        })();
+    </script>
+
+    <style>
+        /* UI คงที่ */
+        .navbar-mini {
+            position: fixed; top: 15px; left: 50%; transform: translateX(-50%); 
+            width: 92%; max-width: 1200px; height: 60px; 
+            background: var(--ui-color) !important;
+            border: 1px solid var(--main-color) !important;
+            border-radius: 15px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px; box-sizing: border-box; z-index: 10001;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .logo-bounce { height: 48px; animation: navLogoBounce 2s infinite ease-in-out; cursor: pointer; }
+        @keyframes navLogoBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+        .nav-tools { display: flex; align-items: center; gap: 25px; color: #fff; }
+        .nav-tools i { cursor: pointer; font-size: 1.3rem; transition: 0.3s; }
+
+        .menu-overlay-rex {
+            position: fixed; top: 0; right: 0; 
+            width: 50%; height: 100vh;
+            background: rgba(0, 0, 0, 0.96); backdrop-filter: blur(20px);
+            z-index: 10002; display: none; flex-direction: column; padding: 40px 20px;
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: -15px 0 50px rgba(0,0,0,0.8);
+            overflow-y: auto; border: none !important;
+        }
+        @media (max-width: 768px) { .menu-overlay-rex { width: 65%; } }
+        .menu-overlay-rex.active { display: flex; transform: translateX(0); }
+        
+        .user-card-inner {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px; padding: 15px; display: flex; align-items: center; justify-content: space-between;
+            margin: 20px 0; width: 100%;
+        }
+
+        .acc-accordion { width: 100%; margin-bottom: 20px; }
+        .acc-head {
+            background: var(--main-color); color: #fff; padding: 12px;
+            border-radius: 10px; text-align: center; cursor: pointer; font-weight: 500; font-size: 0.9rem;
+        }
+        .acc-body {
+            max-height: 0; overflow: hidden; transition: 0.3s ease;
+            display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px;
+        }
+        .acc-body.active { max-height: 500px; }
+        .acc-link {
+            background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px;
+            color: #fff; text-decoration: none; font-size: 0.85rem; text-align: center;
+        }
+
+        .overlay-grid { display: grid; gap: 12px; width: 100%; grid-template-columns: 1fr; }
+        .overlay-item {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+            padding: 18px 20px; border-radius: 15px; display: flex; align-items: center; gap: 15px;
+            text-decoration: none; color: #fff; transition: 0.2s;
+        }
+        .overlay-item:hover { border-color: var(--main-color); background: rgba(255,255,255,0.06); }
+        .overlay-item i { font-size: 1.8rem !important; }
+
+        .color-pink { color: var(--icon-pink) !important; }
+        .color-green { color: var(--icon-green) !important; }
+        .color-orange { color: var(--icon-orange) !important; }
+        .color-blue { color: var(--icon-blue) !important; }
+        .site-link-name { color: var(--main-color); font-weight: 700; font-size: 1.1rem; text-decoration: none; }
+    </style>
+
+    <nav class="navbar-mini" id="rex-nav">
+        <img src="https://img5.pic.in.th/file/secure-sv1/-503_20260217145642.png" class="logo-bounce" onclick="location.href='home.html'">
+        <div class="nav-tools">
+            <i class="fa-light fa-magnifying-glass"></i>
+            <i class="fa-light fa-bars-staggered" onclick="toggleFullMenu(true)"></i>
+        </div>
+    </nav>
+
+    <div class="menu-overlay-rex" id="rex-overlay">
+        <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+            <a href="setting.html" class="site-link-name" id="rex-site-name">RIS STORE</a>
+            <i class="fa-light fa-xmark" onclick="toggleFullMenu(false)" style="color:#fff; font-size:1.8rem; cursor:pointer;"></i>
+        </div>
+        <div id="rex-user-section"></div>
+        <div class="overlay-grid" id="rex-main-grid"></div>
+    </div>
+
+    <script>
+        (function rexTurboEngine() {
+            const renderMenu = () => {
+                const user = JSON.parse(localStorage.getItem('current-user'));
+                const grid = document.getElementById('rex-main-grid');
+                const userSection = document.getElementById('rex-user-section');
+                
+                if (user) {
+                    userSection.innerHTML = `
+                        <div class="user-card-inner">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <i class="fa-light fa-circle-user" style="font-size:32px; color:#fff;"></i>
+                                <div>
+                                    <span style="font-weight:600; font-size:1rem; color:#fff; display:block;">${user.username.toUpperCase()}</span>
+                                    <span style="color:var(--main-color); font-size:0.75rem;">POINT: ${(user.points || 0).toLocaleString()}</span>
+                                </div>
+                            </div>
+                            <i class="fa-light fa-door-open" onclick="rexLogout()" style="color:var(--main-color); font-size:1.3rem; cursor:pointer;"></i>
+                        </div>
+                        <div class="acc-accordion">
+                            <div class="acc-head" onclick="document.getElementById('rex-acc-body').classList.toggle('active')">จัดการบัญชี <i class="fa fa-caret-down ms-1"></i></div>
+                            <div class="acc-body" id="rex-acc-body">
+                                <a href="change-password.html" class="acc-link">เปลี่ยนรหัสผ่าน</a>
+                                <a href="top-up.html" class="acc-link">เติมเงินเข้าระบบ</a>
+                                <a href="record.html" class="acc-link">ประวัติการสั่งซื้อ</a>
+                                <a href="admin.html" class="acc-link">ระบบจัดการแอดมิน</a>
+                            </div>
+                        </div>
+                    `;
+                    grid.innerHTML = `
+                        <a href="home.html" class="overlay-item"><i class="fa-light fa-house color-pink"></i><span>หน้าหลัก</span></a>
+                        <a href="categories.html" class="overlay-item"><i class="fa-light fa-shop color-green"></i><span>ร้านค้า</span></a>
+                        <a href="record.html" class="overlay-item"><i class="fa-light fa-file-lines color-orange"></i><span>ประวัติสั่งซื้อ</span></a>
+                        <a href="top-up.html" class="overlay-item"><i class="fa-light fa-coins color-blue"></i><span>เติมเงิน</span></a>
+                    `;
+                } else {
+                    userSection.innerHTML = '';
+                    grid.innerHTML = `
+                        <a href="login.html" class="overlay-item"><i class="fa-light fa-right-to-bracket color-pink"></i><span>เข้าสู่ระบบ</span></a>
+                        <a href="register.html" class="overlay-item"><i class="fa-light fa-user-plus color-green"></i><span>สมัครสมาชิก</span></a>
+                    `;
+                }
+            };
+
+            // กำจัดเมนูเก่าทันทีที่โผล่มา (MutationObserver)
+            const observer = new MutationObserver(() => {
+                const targets = ['.navbar', '.menu-wrapper', 'nav:not(#rex-nav)', '.sidebar', '#m-wrapper', '.header-main'];
+                targets.forEach(t => document.querySelectorAll(t).forEach(el => el.remove()));
+            });
+            observer.observe(document.documentElement, { childList: true, subtree: true });
+
+            window.toggleFullMenu = (show) => {
+                const menu = document.getElementById('rex-overlay');
+                if(show) {
+                    renderMenu();
+                    menu.style.display = 'flex';
+                    setTimeout(() => menu.classList.add('active'), 5);
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    menu.classList.remove('active');
+                    setTimeout(() => menu.style.display = 'none', 300);
+                    document.body.style.overflow = 'auto';
+                }
+            };
+
+            window.rexLogout = () => { if(confirm('ออกจากระบบ?')) { localStorage.removeItem('current-user'); location.reload(); } };
+            
+            // Sync ชื่อร้านทันที
+            document.getElementById('rex-site-name').innerText = localStorage.getItem('site-name') || 'RIS STORE';
+        })();
+    </script>
+    <style>
+        @media (min-width: 992px) {
+            .nav-tools { display: none !important; } 
+            .desktop-menu-wrapper { display: flex !important; align-items: center; gap: 20px; }
+        }
+        @media (max-width: 991px) {
+            .desktop-menu-wrapper { display: none !important; }
+        }
+
+        .desktop-nav-links { display: flex; gap: 20px; align-items: center; }
+        .d-link { color: #fff; text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: 0.3s; }
+        .d-link:hover { color: var(--main-color); }
+
+        .d-tools { display: flex; align-items: center; gap: 18px; color: #fff; margin-left: 10px; }
+        .d-tools i { cursor: pointer; font-size: 1.2rem; transition: 0.2s; }
+        .d-tools i:hover { color: var(--main-color); }
+
+        .d-user-dropdown {
+            position: absolute; top: 65px; right: 0; width: 250px;
+            background: rgba(0,0,0,0.98); backdrop-filter: blur(15px);
+            border-radius: 15px; padding: 18px; display: none; flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.08);
+            z-index: 11000; animation: dSlideDown 0.2s ease;
+        }
+        @keyframes dSlideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .grey-bar { width: 30px; height: 3px; background: #444; border-radius: 10px; margin: -5px auto 12px; }
+
+        .d-user-info { text-align: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .d-u-name { color: #fff; font-weight: 600; display: block; font-size: 0.9rem; }
+        .d-u-pts { color: var(--main-color); font-size: 0.75rem; }
+
+        .d-list { display: flex; flex-direction: column; gap: 6px; }
+        .d-item { 
+            display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; 
+            padding: 10px; border-radius: 8px; font-size: 0.8rem; background: rgba(255,255,255,0.02);
+            border: 1px solid transparent; transition: 0.2s; cursor: pointer;
+        }
+        .d-item:hover { border-color: var(--main-color); background: rgba(255,255,255,0.05); }
+        .d-logout { border-color: rgba(255, 0, 0, 0.2) !important; color: #ff4d4d !important; }
+        .d-logout:hover { background: rgba(255, 0, 0, 0.1) !important; }
+    </style>
+
+    <script>
+        (function appendDesktopMenu() {
+            const nav = document.getElementById('rex-nav');
+            if(!nav) return;
+            
+            const desktopWrapper = document.createElement('div');
+            desktopWrapper.className = 'desktop-menu-wrapper';
+            desktopWrapper.innerHTML = `
+                <div class="desktop-nav-links">
+                    <a href="home.html" class="d-link">หน้าหลัก</a>
+                    <a href="categories.html" class="d-link">ร้านค้า</a>
+                    <a href="contact.html" class="d-link">ติดต่อ</a>
+                    <a href="top-up.html" class="d-link">เติมเงิน</a>
+                </div>
+                <div class="d-tools">
+                    <i class="fa-light fa-magnifying-glass"></i>
+                    <div style="position:relative;">
+                        <i class="fa-light fa-circle-user" id="d-user-btn"></i>
+                        <div class="d-user-dropdown" id="d-dropdown">
+                            <div class="grey-bar"></div>
+                            <div id="d-dropdown-content"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            nav.appendChild(desktopWrapper);
+
+            const userBtn = document.getElementById('d-user-btn');
+            const dropdown = document.getElementById('d-dropdown');
+
+            userBtn.onclick = (e) => {
+                e.stopPropagation();
+                const user = JSON.parse(localStorage.getItem('current-user'));
+                const content = document.getElementById('d-dropdown-content');
+                
+                if(user) {
+                    content.innerHTML = `
+                        <div class="d-user-info">
+                            <span class="d-u-name">${user.username.toUpperCase()}</span>
+                            <span class="d-u-pts">POINT: ${user.points.toLocaleString()}</span>
+                        </div>
+                        <div class="d-list">
+                            <a href="change-password.html" class="d-item"><i class="fa-light fa-lock-keyhole color-pink"></i> เปลี่ยนรหัสผ่าน</a>
+                            <a href="top-up.html" class="d-item"><i class="fa-light fa-wallet color-green"></i> เติมเงินเข้าระบบ</a>
+                            <a href="record.html" class="d-item"><i class="fa-light fa-receipt color-orange"></i> ประวัติการสั่งซื้อ</a>
+                            <a href="admin.html" class="d-item"><i class="fa-light fa-user-gear color-blue"></i> จัดการหลังบ้าน</a>
+                            <div class="d-item d-logout" onclick="rexLogout()"><i class="fa-light fa-door-open"></i> ออกจากระบบ</div>
+                        </div>
+                    `;
+                } else {
+                    content.innerHTML = `<a href="login.html" class="d-item"><i class="fa-light fa-right-to-bracket color-pink"></i> เข้าสู่ระบบ</a>`;
+                }
+                dropdown.style.display = (dropdown.style.display === 'flex') ? 'none' : 'flex';
+            };
+
+            window.addEventListener('click', () => { if(dropdown) dropdown.style.display = 'none'; });
+        })();
+    </script>
+</div>
+
+
+
+
+    <div class="rex-history-wrapper">
+        <div class="rex-header">
+            <div class="rex-sub-title"><i class="fa-regular fa-briefcase"></i> PURCHASE HISTORY</div>
+            <h1 class="rex-main-title">ประวัติการซื้อสินค้า</h1>
+            <p class="rex-desc-text">รายการสินค้าทั้งหมดที่คุณได้ทำการซื้อ</p>
+        </div>
+
+        <hr class="rex-divider">
+
+        <div class="rex-tab-container">
+            <div class="rex-tab-inner">
+                <button class="rex-tab-btn"><i class="fa-light fa-user"></i> ข้อมูลส่วนตัว</button>
+                <button class="rex-tab-btn active"><i class="fa-light fa-box-archive"></i> ประวัติการซื้อ</button>
+            </div>
+        </div>
+
+        <div class="rex-filter-card">
+            <div class="rex-search-box">
+                <i class="fa-light fa-magnifying-glass"></i>
+                <input type="text" id="rex-search" placeholder="ค้นหาชื่อสินค้า..." oninput="renderHistory()">
+            </div>
+            <div class="rex-filter-footer">
+                <div class="rex-show-count">
+                    แสดง <span class="rex-badge" id="item-count">0</span> รายการ
+                </div>
+                <button class="rex-btn-copy-all" onclick="copyAll()">
+                    <i class="fa-light fa-copy"></i> คัดลอกทั้งหมด
+                </button>
+            </div>
+        </div>
+
+        <div class="rex-table-container">
+            <table class="rex-history-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>รายการสินค้า</th>
+                        <th>วันที่ทำรายการ</th>
+                        <th>การดำเนินการ</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="detail-modal" class="rex-modal-overlay">
+        <div class="rex-modal-card">
+            <h2 class="rex-modal-title">รายละเอียดรางวัล</h2>
+            <div class="rex-modal-body">
+                <div style="color:#888; font-size:0.8rem; margin-bottom:10px;">ของรางวัลที่ได้รับ</div>
+                <div id="gift-value" class="rex-gift-val">---</div>
+            </div>
+            <button class="rex-modal-btn" onclick="copySingle()">
+                <i class="fa-light fa-copy"></i> คัดลอกรางวัล
+            </button>
+            <p onclick="closeDetail()" style="color:#555; cursor:pointer; margin-top:15px; font-size:0.9rem;">ปิดหน้าต่าง</p>
+        </div>
+    </div>
+
+    <div id="success-modal" class="success-overlay">
+        <div class="success-card">
+            <div class="success-checkmark">
+                <span class="check-line line-tip"></span>
+                <span class="check-line line-long"></span>
+            </div>
+            <h1>สำเร็จ</h1>
+            <p id="success-msg">คัดลอกข้อมูลเรียบร้อย</p>
+            <button class="btn-ok" onclick="closeSuccess()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStock = "";
+
+        // ฟังก์ชันดึงข้อมูลมาแสดง (เชื่อมกับ localStorage)
+        function renderHistory() {
+            const user = JSON.parse(localStorage.getItem('current-user'));
+            const tableBody = document.getElementById('history-body');
+            const searchVal = document.getElementById('rex-search').value.toLowerCase();
+            
+            if (!user || !user.history || user.history.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="4" style="padding:80px; color:#444;">ยังไม่มีประวัติการซื้อ</td></tr>';
+                return;
+            }
+
+            const filtered = user.history.filter(item => 
+                item.productName.toLowerCase().includes(searchVal)
+            );
+
+            document.getElementById('item-count').innerText = filtered.length;
+
+            tableBody.innerHTML = filtered.map(item => `
+                <tr>
+                    <td><span class="rex-id-tag">#${item.id}</span></td>
+                    <td style="font-weight:500;">${item.productName}</td>
+                    <td style="color:#666; font-size:0.8rem;">${item.date}</td>
+                    <td>
+                        <button class="rex-view-btn" onclick="openDetail('${item.stock}')">
+                            <i class="fa-light fa-eye"></i>
+                            <span>ดูรายละเอียด</span>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // เปิด/ปิด Modal
+        function openDetail(stock) {
+            currentStock = stock;
+            document.getElementById('gift-value').innerText = stock;
+            document.getElementById('detail-modal').style.display = 'flex';
+        }
+
+        function closeDetail() { document.getElementById('detail-modal').style.display = 'none'; }
+
+        // คัดลอกชิ้นเดียว
+        function copySingle() {
+            navigator.clipboard.writeText(currentStock).then(() => {
+                closeDetail();
+                showSuccess("คัดลอกรหัสสินค้าเรียบร้อย");
+            });
+        }
+
+        // คัดลอกทั้งหมด
+        function copyAll() {
+            const user = JSON.parse(localStorage.getItem('current-user'));
+            if(!user || !user.history) return;
+            const text = user.history.map(item => `สินค้า: ${item.productName} | ข้อมูล: ${item.stock}`).join('\n');
+            navigator.clipboard.writeText(text).then(() => {
+                showSuccess("คัดลอกประวัติทั้งหมดแล้ว");
+            });
+        }
+
+        // แสดงผลติ๊กถูกสำเร็จ
+        function showSuccess(msg) {
+            document.getElementById('success-msg').innerText = msg;
+            document.getElementById('success-modal').style.display = 'flex';
+        }
+
+        function closeSuccess() { document.getElementById('success-modal').style.display = 'none'; }
+
+        // เริ่มต้นทำงาน
+        window.onload = renderHistory;
+    </script>
+    <div class="background-premium"></div>
+
+<style>
+    .background-premium {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: -1;
+        background-color: #050505; /* พื้นหลังดำสนิท [cite: 2026-02-22] */
+        
+        /* 1. จุดเทาขาว: ความคมชัด 0.15 ขนาด 1.2px คมชัดทุกหน้าจอ [cite: 2026-02-22] */
+        background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1.2px, transparent 1.2px);
+        background-repeat: repeat;
+        
+        /* [มือถือ] ช่องไฟ 25px สวยพอดีสำหรับแนวตั้ง [cite: 2026-02-22] */
+        background-size: 25px 25px; 
+        
+        overflow: hidden;
+    }
+
+    /* 2. [ปรับใหม่] เงาสีขาวด้านบน (Soft White Glow) - ลดความเข้มลงตามสั่ง [cite: 2026-02-22] */
+    .background-premium::before {
+        content: "";
+        position: absolute;
+        top: -15%; /* ดันขึ้นไปอีกเพื่อให้เห็นแค่ปลายแสงฟุ้งๆ */
+        left: 50%;
+        transform: translateX(-50%);
+        width: 130%; 
+        height: 60%;
+        /* ใช้สีขาวแค่ 0.04 (4%) เพื่อความนวลบาง [cite: 2026-02-22] */
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, transparent 70%);
+        pointer-events: none;
+        filter: blur(30px); /* เพิ่มความเบลอให้แสงดูเนียนไปกับพื้นหลัง */
+    }
+
+    /* 3. [หน้าจอคอม] ปรับช่องไฟจุดให้ห่างขึ้น 50px เพื่อความคมชัดในแนวนอน [cite: 2026-02-22] */
+    @media (min-width: 1024px) {
+        .background-premium {
+            background-size: 50px 50px; 
+        }
+        
+        .background-premium::before {
+            /* ในคอมลดความสว่างลงอีกนิดเพื่อความสบายตา */
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 65%);
+        }
+    }
+
+    /* 4. เพิ่มแสงไล่ระดับจางๆ ทั่วจอให้ดูมีมิติ [cite: 2026-02-22] */
+    .background-premium::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.01) 0%, transparent 40%);
+        pointer-events: none;
+    }
+    function renderHistory() {
+    // 1. ดึงข้อมูลจากก้อน 'current-user' เท่านั้น
+    const storedUser = localStorage.getItem('current-user');
+    const tableBody = document.getElementById('history-body');
+    const countBadge = document.getElementById('item-count');
+
+    // 2. ถ้าไม่พบข้อมูล User เลย
+    if (!storedUser) {
+        if(tableBody) tableBody.innerHTML = '<tr><td colspan="4" style="padding:50px; color:red;">กรุณาเข้าสู่ระบบ</td></tr>';
+        return;
+    }
+
+    const userData = JSON.parse(storedUser);
+
+    // 3. ถ้าไม่มีประวัติการซื้อ (Array history ว่าง หรือ ไม่มี)
+    if (!userData.history || userData.history.length === 0) {
+        if(tableBody) tableBody.innerHTML = '<tr><td colspan="4" style="padding:80px; color:#444;">ยังไม่มีประวัติการสั่งซื้อ</td></tr>';
+        if(countBadge) countBadge.innerText = "0";
+        return;
+    }
+
+    // 4. ถ้ามีประวัติ -> วนลูปสร้างตาราง
+    let htmlContent = "";
+    userData.history.forEach(item => {
+        htmlContent += `
+            <tr>
+                <td><span class="rex-id-tag">#${item.id}</span></td>
+                <td style="font-weight:500;">${item.productName}</td>
+                <td style="color:#666; font-size:0.85rem;">${item.date}</td>
+                <td>
+                    <button class="rex-view-btn" onclick="openDetail('${item.stock}')">
+                        <i class="fa-light fa-eye"></i>
+                        <span>ดูรายละเอียด</span>
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    // 5. พ่นลง HTML
+    if(tableBody) tableBody.innerHTML = htmlContent;
+    if(countBadge) countBadge.innerText = userData.history.length;
+}
+
+// สั่งให้ทำงานตอนหน้าเว็บโหลดเสร็จ
+document.addEventListener('DOMContentLoaded', renderHistory);
+</style>
+<script>
+// ฟังก์ชันสำหรับดึงข้อมูลประวัติมาโชว์ในตาราง
+function renderHistory() {
+    const data = localStorage.getItem('current-user');
+    const tableBody = document.getElementById('history-body');
+    const countBadge = document.getElementById('item-count');
+
+    // ถ้าไม่มีข้อมูลการล็อกอิน
+    if (!data) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    const user = JSON.parse(data);
+
+    // กรณีไม่มีประวัติการซื้อ
+    if (!user.history || user.history.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="4" style="padding:80px; color:#888;">ยังไม่มีประวัติการสั่งซื้อ</td></tr>';
+        if(countBadge) countBadge.innerText = "0";
+        return;
+    }
+
+    // มีประวัติ -> วนลูปแสดงผล
+    let htmlContent = "";
+    user.history.forEach(item => {
+        htmlContent += `
+            <tr>
+                <td><span class="rex-id-tag">#${item.id}</span></td>
+                <td style="font-weight:500;">${item.productName}</td>
+                <td style="color:#666; font-size:0.85rem;">${item.date}</td>
+                <td>
+                    <button class="rex-view-btn" onclick="openDetail('${item.stock}')">
+                        <i class="fa-light fa-eye"></i>
+                        <span>ดูรายละเอียด</span>
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    tableBody.innerHTML = htmlContent;
+    if(countBadge) countBadge.innerText = user.history.length;
+}
+
+// ฟังก์ชันเปิดดูรายละเอียด (POP-UP)
+function openDetail(stock) {
+    document.getElementById('gift-value').innerText = stock;
+    document.getElementById('detail-modal').style.display = 'flex';
+}
+
+// ฟังก์ชันปิดรายละเอียด
+function closeDetail() {
+    document.getElementById('detail-modal').style.display = 'none';
+}
+
+// เมื่อโหลดหน้าเว็บ ให้รันฟังก์ชันแสดงประวัติทันที
+document.addEventListener('DOMContentLoaded', renderHistory);
+function loadPurchaseHistory() {
+    const user = JSON.parse(localStorage.getItem('current-user'));
+    const tableBody = document.getElementById('history-body');
+
+    if (!user || !user.history || user.history.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:50px;">ไม่มีข้อมูลการสั่งซื้อ</td></tr>';
+        return;
+    }
+
+    tableBody.innerHTML = user.history.map(order => `
+        <tr>
+            <td>#${order.id}</td>
+            <td>${order.productName}</td>
+            <td>${order.date}</td>
+            <td>
+                <button class="rex-view-btn" onclick="openDetail('${order.stock}')">
+                    <i class="fa-light fa-eye"></i> ดูสินค้า
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+// ฟังก์ชันดึงประวัติมาแสดงผลในตาราง
+function loadPurchaseHistory() {
+    const user = JSON.parse(localStorage.getItem('current-user'));
+    const tableBody = document.getElementById('history-body');
+    const countBadge = document.getElementById('item-count');
+
+    // 1. ตรวจสอบว่ามีข้อมูลผู้ใช้และประวัติไหม
+    if (!user || !user.history || user.history.length === 0) {
+        if(tableBody) {
+            tableBody.innerHTML = '<tr><td colspan="4" style="padding:80px; text-align:center; color:#888;">ไม่พบประวัติการซื้อของคุณ</td></tr>';
+        }
+        if(countBadge) countBadge.innerText = "0";
+        return;
+    }
+
+    // 2. ถ้ามีข้อมูล ให้สร้างแถวตาราง (HTML)
+    let rows = "";
+    user.history.forEach(order => {
+        rows += `
+            <tr>
+                <td><span class="rex-id-tag">#${order.id}</span></td>
+                <td style="font-weight:700;">${order.productName}</td>
+                <td style="color:#666; font-size:13px;">${order.date}</td>
+                <td>
+                    <button class="rex-view-btn" onclick="openDetail('${order.stock}')">
+                        <i class="fa-light fa-eye"></i> ดูสินค้า
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    // 3. นำข้อมูลไปใส่ใน Element ที่เตรียมไว้
+    if(tableBody) tableBody.innerHTML = rows;
+    if(countBadge) countBadge.innerText = user.history.length;
+}
+
+// ฟังก์ชันสำหรับเปิด POP-UP ดูรหัส (ที่พี่เคยตั้งค่าไว้)
+function openDetail(data) {
+    const modal = document.getElementById('detail-modal'); // ต้องมี ID นี้ในหน้า record
+    const giftInput = document.getElementById('gift-value'); // ตัวรับค่ารหัส
+    
+    if(giftInput) giftInput.innerText = data;
+    if(modal) modal.style.display = 'flex';
+}
+
+// ให้ทำงานทันทีที่โหลดหน้าจอ
+document.addEventListener('DOMContentLoaded', loadPurchaseHistory);
+</script>
+
+
+
+<script>
+    (function initCNYSlow() {
+        // เช็คสัญญาณจากหลังบ้าน [cite: 2026-02-21]
+        if (localStorage.getItem('active_particle') !== 'cny') return;
+
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['🧧', '🏮', '🍊', '✨', '🪙', '🧧'];
+        const count = 18; // จำนวนชิ้นกำลังสวย ไม่บังเนื้อหาหน้าเว็บ
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            const size = Math.random() * 12 + 18; // ขนาด 18px - 30px
+            const left = Math.random() * 100;
+            
+            // ความช้าจัดๆ: 14 - 22 วินาทีต่อรอบ
+            const duration = Math.random() * 8 + 14; 
+            const delay = Math.random() * -20;
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.3));
+                will-change: transform;
+                animation: cnySuperSlow ${duration}s linear infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation สำหรับตุจีน: ตกช้า + หมุนแบบนุ่มนวล */
+    @keyframes cnySuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        15% { opacity: 0.9; }
+        50% { 
+            /* ส่ายซ้ายขวาแบบเบาๆ เหมือนใบไม้ร่วง */
+            transform: translateY(50vh) rotate(180deg) translateX(-30px); 
+        }
+        85% { opacity: 0.9; }
+        100% { 
+            transform: translateY(110vh) rotate(360deg) translateX(20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+
+<script>
+    (function initHalloweenSlow() {
+        // เช็คสัญญาณจากหลังบ้าน [cite: 2026-02-21]
+        if (localStorage.getItem('active_particle') !== 'halloween') return;
+
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['🎃', '👻', '🦇', '💀', '🕸️', '👻'];
+        const count = 15; // จำนวนชิ้นน้อยๆ แต่เน้นอารมณ์หลอนๆ
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            const size = Math.random() * 15 + 20; // ขนาด 20px - 35px ใหญ่หน่อยจะได้เห็นชัดๆ
+            const left = Math.random() * 100;
+            
+            // ความช้าแบบวิญญาณลอย: 18 - 28 วินาทีต่อรอบ (ช้าที่สุดในบรรดา 3 ฤดู)
+            const duration = Math.random() * 10 + 18; 
+            const delay = Math.random() * -25;
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 10px rgba(255, 120, 0, 0.4));
+                will-change: transform;
+                animation: halloweenSuperSlow ${duration}s ease-in-out infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            // ถ้าเป็นผี 👻 ให้จางลงนิดนึงเพื่อให้ดูเหมือนวิญญาณ
+            if (p.innerText === '👻') p.style.opacity = "0.6";
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation สำหรับฮาโลวีน: เน้นความพลิ้วไหวแบบไม่สม่ำเสมอ */
+    @keyframes halloweenSuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        10% { opacity: 0.8; }
+        33% { transform: translateY(35vh) rotate(-20deg) translateX(50px); }
+        66% { transform: translateY(70vh) rotate(20deg) translateX(-50px); }
+        90% { opacity: 0.8; }
+        100% { 
+            transform: translateY(110vh) rotate(0deg) translateX(20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+
+<script>
+    (function initXmasSlow() {
+        // เช็คว่าหลังบ้านเปิด Xmas ไว้หรือไม่
+        if (localStorage.getItem('active_particle') !== 'xmas') return;
+
+        // ดึง wrapper มาใช้ (ถ้าไม่มีให้สร้างใหม่)
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['❄️', '☃️', '🎄', '🎁', '🦌', '✨', '❄️'];
+        const count = 25; // จำนวนชิ้นกำลังดี ไม่รกตา
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            // สุ่มขนาดให้มีมิติ ใกล้/ไกล
+            const size = Math.random() * 15 + 15; 
+            const left = Math.random() * 100;
+            
+            // ปรับความช้า: 15 - 25 วินาทีต่อการตก 1 รอบ (ช้ากว่าเดิม 2 เท่า)
+            const duration = Math.random() * 10 + 15; 
+            const delay = Math.random() * -20; // ให้เริ่มตกทันทีแบบกระจายตัว
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
+                will-change: transform;
+                animation: xmasSuperSlow ${duration}s linear infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            // ถ้าเป็นเกล็ดหิมะ ให้จางลงอีกนิดเพื่อให้ดูเนียน
+            if (p.innerText === '❄️') p.style.opacity = "0.5";
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation พิเศษ: ตกช้ามาก + ส่ายเป็นคลื่นนุ่มๆ */
+    @keyframes xmasSuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        10% { opacity: 0.8; }
+        50% { 
+            /* ส่ายไปทางขวา 40px ตอนกลางทาง */
+            transform: translateY(55vh) rotate(180deg) translateX(40px); 
+        }
+        90% { opacity: 0.8; }
+        100% { 
+            /* จบที่ระยะ 110vh พร้อมส่ายกลับ */
+            transform: translateY(110vh) rotate(360deg) translateX(-20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+
+
+
+
+
+</body>
+</html>

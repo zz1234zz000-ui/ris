@@ -1,0 +1,579 @@
+:root {
+    --main-red: #ff0000;
+    --bg-black: #000000; /* ดำสนิท */
+    --border-red: rgba(255, 0, 0, 0.5); /* เส้นสีแดง */
+    --radius: 20px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+
+body { 
+    background: var(--bg-black); 
+    color: white; 
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.admin-container {
+    width: 100%;
+    max-width: 480px;
+    margin-top: 50px;
+}
+
+/* ปุ่มลอย */
+.back-home-btn {
+    position: fixed; top: 20px; left: 20px;
+    background: transparent;
+    border: 1px solid var(--border-red);
+    padding: 8px 18px; border-radius: 12px;
+    color: white; text-decoration: none; font-size: 0.85rem;
+}
+
+/* Header */
+.admin-header {
+    background: var(--bg-black);
+    border: 1.5px solid var(--border-red);
+    border-radius: var(--radius);
+    padding: 15px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.header-title { font-size: 1.1rem; font-weight: 500; }
+
+.menu-toggle-btn, .back-circle-btn {
+    background: var(--main-red); border: none; color: white;
+    width: 38px; height: 38px; border-radius: 10px; cursor: pointer;
+}
+
+/* Countdown Card */
+.countdown-card {
+    background: var(--bg-black);
+    border: 1.5px solid var(--border-red);
+    border-radius: var(--radius);
+    padding: 30px 20px;
+    text-align: center;
+}
+
+.section-title { font-size: 1.2rem; margin-bottom: 25px; font-weight: 500; }
+
+.timer-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    margin-bottom: 25px;
+}
+
+.timer-box {
+    border: 1px solid var(--border-red);
+    border-radius: var(--radius);
+    padding: 18px;
+    background: rgba(255, 0, 0, 0.02); /* แดงจางมากๆ จนเกือบดำ */
+}
+
+.timer-box span { font-size: 2.2rem; font-weight: 600; display: block; color: var(--main-red); }
+.timer-box p { font-size: 0.8rem; opacity: 0.6; }
+
+.expire-info { font-size: 0.8rem; color: #666; }
+.auto-renew { margin-top: 10px; font-size: 1rem; }
+.add-btn {
+    background: var(--main-red); border: none; color: white;
+    padding: 4px 12px; border-radius: 6px; margin-left: 8px; cursor: pointer;
+}
+
+/* Sidebar */
+.sidebar-wrapper {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85); z-index: 2000;
+    visibility: hidden; opacity: 0; transition: 0.3s;
+}
+
+.sidebar-wrapper.active { visibility: visible; opacity: 1; }
+
+.sidebar-content {
+    position: absolute; left: -300px; top: 0; width: 300px; height: 100%;
+    background: var(--bg-black); border-right: 1.5px solid var(--border-red);
+    transition: 0.4s ease; padding: 25px;
+}
+
+.sidebar-wrapper.active .sidebar-content { left: 0; }
+
+.sidebar-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 40px;
+}
+
+.logo-group img { height: 40px; margin-bottom: 10px; }
+.brand { font-weight: 600; font-size: 1.2rem; color: var(--main-red); }
+.sub { font-size: 0.75rem; color: #555; }
+
+.close-sidebar { background: var(--main-red); border: none; color: white; padding: 6px 12px; border-radius: 8px; }
+
+/* Menu List */
+.main-menu-btn {
+    width: 100%; background: var(--main-red); border: none; color: white;
+    padding: 16px; border-radius: 12px; display: flex; justify-content: space-between;
+    align-items: center; cursor: pointer; font-size: 0.95rem; font-weight: 500;
+}
+
+.sub-menu {
+    max-height: 0; overflow: hidden; transition: 0.3s ease;
+    background: transparent;
+}
+
+.sub-menu.show { max-height: 200px; margin-top: 10px; border-left: 2px solid var(--main-red); margin-left: 10px; }
+
+.sub-item {
+    display: flex; align-items: center; gap: 15px;
+    padding: 12px 20px; color: #aaa; text-decoration: none; font-size: 0.9rem;
+    transition: 0.3s;
+}
+
+.sub-item i { font-size: 1rem; color: var(--main-red); }
+.sub-item:hover { color: white; padding-left: 25px; }
+
+.arrow { transition: 0.3s; }
+/* บังคับให้กรอบเมนูและพื้นหลังเปลี่ยนตามสี UI ที่เราเลือก */
+.menu-container, .nav-menu, .sidebar, .menu-item {
+    background-color: var(--bg-black) !important; /* เปลี่ยนจากดำเป็นสีที่ตั้งไว้ */
+    border: 1px solid var(--border-red) !important; /* เส้นขอบเปลี่ยนตามสีหลัก */
+    color: var(--text-color) !important; /* สีฟ้อนต์ */
+}
+
+/* ถ้ามี Hover ให้สีเปลี่ยนตามสีหลักด้วย */
+.menu-item:hover {
+    background-color: var(--main-red) !important;
+    color: #fff !important;
+}
+/* ส่วนที่เป็นแถบเมนูตอนเปิด (Sidebar / Drawer) */
+.nav-menu, .sidebar, .menu-wrapper {
+    background-color: var(--bg-black) !important; /* บังคับใช้สี UI (สีที่ 3) */
+    background: var(--bg-black) !important;       /* กันเหนียวเผื่อใช้คำสั่ง background */
+}
+/* เส้นคั่นรายการด้านในเมนู */
+.menu-item {
+    border-bottom: 1px solid var(--border-red) !important; /* ให้เปลี่ยนตามสีหลักที่ตั้งไว้ */
+    color: var(--text-color) !important; /* สีฟ้อนต์ด้านใน */
+}
+
+/* ไอคอนในเมนู (ถ้ามี) */
+.menu-item i {
+    color: var(--main-red) !important; /* ให้ไอคอนเปลี่ยนตามสีหลัก ไม่แดงค้าง */
+}
+/* 1. พื้นหลังแถบเมนูทั้งหมด (ที่มันเทาๆ) */
+.sidebar, .nav-menu { 
+    background: var(--bg-black) !important; /* ใช้สี UI ที่เลือก (ดำสนิทถ้าเลือกดำ) */
+    border-left: 1.5px solid var(--border-red) !important; /* เส้นขอบเปลี่ยนตามสีหลัก */
+}
+
+/* 2. กล่องโปรไฟล์ด้านบน (ที่มันแดงๆ ในรูป) */
+.user-info-card, .profile-section {
+    background: rgba(255, 255, 255, 0.05) !important; /* ให้เป็นกระจกใสๆ นิดนึง */
+    border: 1px solid var(--border-red) !important;
+}
+
+/* 3. ปุ่มเมนู 4 ช่อง (หน้าหลัก, ร้านค้า ฯลฯ) */
+.menu-grid .menu-item {
+    background: rgba(255, 255, 255, 0.03) !important; /* ล้างสีแดงเดิมออก */
+    border: 1px solid var(--border-red) !important; /* ให้เส้นขอบเป็นสีหลักที่ตั้งไว้ */
+}
+
+/* 4. ข้อความชื่อเว็บ RIS STORE */
+.menu-title {
+    color: var(--main-red) !important; /* ให้เปลี่ยนตามสีหลัก (เขียวก็เขียว น้ำเงินก็น้ำเงิน) */
+}
+/* --- อนิเมชั่นเวลากด (Click Effect) --- */
+
+/* 1. ทุกเมนูและปุ่มในหน้า Admin */
+.main-menu-btn, .sub-item, .save-btn, .icon-btn {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); /* ให้การเคลื่อนไหวดูสมูทแบบสมัยใหม่ */
+    cursor: pointer;
+    user-select: none;
+}
+
+/* 2. เอฟเฟกต์ตอน "กดค้าง" (Active State) */
+.main-menu-btn:active, .sub-item:active, .save-btn:active, .icon-btn:active {
+    transform: scale(0.95); /* ปุ่มจะยุบตัวลงเล็กน้อย 5% */
+    filter: brightness(0.9); /* สีจะเข้มขึ้นนิดนึงให้รู้ว่าโดนกด */
+}
+
+/* 3. เอฟเฟกต์ตอน "เอาเมาส์วาง" (Hover) ให้มันลอยขึ้นนิดๆ */
+.main-menu-btn:hover, .sub-item:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    transform: translateY(-2px); /* ลอยขึ้น 2 พิกเซล */
+}
+
+/* 4. เฉพาะปุ่ม Dashboard ให้มีแสงเรืองเพิ่มตอน Hover */
+#dashboard-btn:hover {
+    box-shadow: 0 0 20px var(--main-red); /* เงาจะฟุ้งขึ้นตามสีหลัก */
+}
+
+
+<style>
+/* ตัวคุมการเลื่อน รูดปรื๊ด */
+.sub-menu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out; /* ความเร็วตอนรูด */
+    border-left: 2px solid var(--border-red); /* เส้นข้างตามธีม */
+    margin-left: 22px;
+    padding-left: 5px;
+}
+
+/* เมื่อสั่งเปิด */
+.sub-menu.open {
+    max-height: 200px; /* ปรับให้พอดีกับจำนวนเมนูย่อย */
+    margin-top: 5px;
+    margin-bottom: 10px;
+}
+
+/* ไอคอนขาวล้วนตลอดกาล */
+.main-menu-btn i:first-child {
+    color: #ffffff !important;
+}
+
+/* ไอคอนลูกศร */
+.main-menu-btn .arrow {
+    transition: transform 0.3s;
+}
+</style>
+
+
+
+
+<style>
+/* เส้นนำสายตาด้านข้างหัวข้อย่อย */
+.sub-menu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+    border-left: 2px solid var(--border-red);
+    margin-left: 22px;
+    padding-left: 8px;
+}
+
+/* สั่งให้รูดลงมา */
+.sub-menu.open {
+    max-height: 500px; /* เพิ่มความสูงเผื่อหัวข้อย่อยเยอะ */
+    margin-top: 8px;
+    margin-bottom: 10px;
+}
+
+/* ไอคอนขาวนิ่ง พรีเมียม */
+.main-menu-btn i:first-child {
+    color: #ffffff !important;
+}
+
+.sub-item i {
+    color: var(--main-red); /* ไอคอนย่อยใช้สีธีม */
+    font-size: 0.85rem;
+}
+</style>
+<style>
+/* 1. ทำให้ Sidebar เลื่อนได้เวลาเมนูเยอะ */
+.sidebar-wrapper {
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto; /* เลื่อนในแนวตั้งได้ */
+    scrollbar-width: none; /* ซ่อนแถบเลื่อน (Firefox) */
+}
+
+.sidebar-wrapper::-webkit-scrollbar {
+    display: none; /* ซ่อนแถบเลื่อน (Chrome, Safari) */
+}
+
+/* 2. จัดการเส้นสีแดงนำสายตาให้ต่อเนื่อง */
+.sub-menu {
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.3s ease-in-out;
+    /* เส้นสีแดงนำสายตา */
+    border-left: 2px solid var(--main-red); 
+    margin-left: 22px; 
+    padding-left: 10px;
+    position: relative;
+}
+
+/* 3. เพิ่มความสวยให้หัวข้อย่อย */
+.sub-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 15px;
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.sub-item:hover {
+    color: #fff;
+    padding-left: 20px; /* เวลาชี้แล้วมันจะเขยิบขวานิดๆ ดูพรีเมียม */
+}
+</style>
+
+
+
+
+
+
+
+<style>
+/* 1. ตัวคุม Sidebar ทั้งก้อน */
+.sidebar-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px; /* ปรับตามขนาดจริงของพี่ */
+    height: 100vh; /* บังคับสูงเท่าหน้าจอ */
+    background: #000; /* สีพื้นหลังแถบดำ */
+    z-index: 1000;
+
+    /* แก้ตรงนี้: ทำให้ไถได้เหมือนฟีดเฟสบุ๊ก */
+    overflow-y: scroll !important; /* บังคับให้ Scroll ในแนวตั้งได้ */
+    overflow-x: hidden; /* ห้ามเลื่อนซ้ายขวา */
+    -webkit-overflow-scrolling: touch; /* ทำให้รูดนิ้วแล้วลื่น (Momentum Scroll) */
+}
+
+/* 2. ซ่อนแถบเลื่อน (Scrollbar) ให้ดูพรีเมียม แต่ยังเลื่อนได้ */
+.sidebar-wrapper::-webkit-scrollbar {
+    display: none;
+}
+
+/* 3. สำคัญมาก: เพิ่มพื้นที่ท้ายเมนู */
+.sidebar-content {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 150px; /* ใส่ไว้เยอะๆ เมนูสุดท้ายจะได้ไม่จมขอบจอ */
+}
+</style>
+
+
+
+
+
+.sidebar-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 100vh; /* บังคับสูงเท่าหน้าจอเป๊ะ */
+    background: #000;
+    z-index: 1000;
+
+    /* ✅ ส่วนที่ทำให้เลื่อนได้ (สำคัญมาก) */
+    overflow-y: auto !important; 
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch; /* ทำให้รูดนิ้วลื่นเหมือนเฟซบุ๊ก */
+}
+
+/* ✅ ซ่อนแถบเลื่อนไม่ให้รกตา แต่ยังเลื่อนได้ปกติ */
+.sidebar-wrapper::-webkit-scrollbar {
+    display: none;
+}
+
+/* ✅ เพิ่มช่องว่างด้านล่างสุด (สำคัญ) */
+.sidebar-content {
+    padding-bottom: 120px !important; /* เว้นที่เพื่อให้เมนูสุดท้ายไม่โดนขอบจอบัง */
+}
+
+
+<style>
+/* คุมหน้าจอทั้งหมดให้เบลอหลัง */
+.auth-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+    background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 99999;
+}
+
+/* การ์ดใส่รหัส 450px แบนสนิท */
+.auth-card {
+    width: 450px; background: #111; border: 1px solid #333;
+    padding: 40px; text-align: center; position: relative;
+}
+
+/* ช่องใส่รหัสแบบเว็บขายไอดีเกม */
+.auth-card input {
+    width: 100%; background: #000; border: 1.5px solid #444;
+    color: #FFD700; text-align: center; font-size: 32px;
+    padding: 15px 0; margin: 25px 0; letter-spacing: 12px;
+    font-weight: bold; outline: none; transition: 0.3s;
+}
+
+.auth-card input:focus {
+    border-color: #FFD700;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+}
+
+/* ปุ่มกดยืนยัน */
+.btn-confirm {
+    width: 100%; background: #FFD700; color: #000;
+    border: none; padding: 15px; font-size: 16px;
+    font-weight: 600; cursor: pointer; transition: 0.3s;
+}
+
+.btn-confirm:hover { background: #fff; }
+
+/* --- Pop-up ติ๊กถูก/กากบาท มาตรฐาน 450px --- */
+.status-popup-wrap {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 450px; z-index: 1000000; display: none;
+}
+
+.status-content {
+    display: flex; align-items: center; justify-content: center;
+    padding: 25px; background: #111; border: 1px solid #333; color: #fff;
+}
+
+/* ไอคอนห่างจากข้อความ 10px ตามสั่ง */
+.status-content i { font-size: 30px; margin-right: 10px; }
+.success i { color: #2ecc71; }
+.error i { color: #e74c3c; }
+</style>
+
+
+.custom-pop-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+    background: rgba(0,0,0,0.8); z-index: 999999;
+    display: flex; align-items: center; justify-content: center;
+}
+/* สเปก 450px / แบน / ดำพรีเมียม */
+.custom-pop-card {
+    width: 450px; background: #111; border: 1px solid #333; 
+    border-radius: 0px; padding: 20px; text-align: center;
+}
+.pop-body {
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 5px; /* ข้อความห่างปุ่ม 5px */
+}
+.pop-body i { 
+    font-size: 24px; margin-right: 10px; /* ไอคอนห่างข้อความ 10px */
+}
+.pop-body span { color: #fff; font-size: 16px; }
+.pop-btn-ok {
+    width: 100%; padding: 10px; background: #6c5ce7; color: #fff;
+    border: none; cursor: pointer; font-weight: bold;
+}
+
+
+<style>
+/* หน้าจอใส่รหัสกลางจอ */
+.vip-auth-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+    background: #000; z-index: 999998;
+    display: flex; align-items: center; justify-content: center;
+}
+.vip-card-premium {
+    width: 450px; background: #0a0a0a; border: 1px solid #1a1a1a;
+    padding: 40px; text-align: center; border-radius: 0px;
+}
+.vip-icon-wrapper {
+    width: 70px; height: 70px; background: #6c5ce7; border-radius: 15px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px; font-size: 30px; color: #fff;
+}
+.vip-card-premium input {
+    width: 100%; background: #000; border: 1px solid #333;
+    padding: 15px; color: #6c5ce7; font-size: 30px; text-align: center;
+    letter-spacing: 15px; margin-bottom: 20px; outline: none;
+}
+.btn-verify-vip {
+    width: 100%; padding: 15px; background: #6c5ce7; border: none;
+    color: #fff; font-weight: bold; cursor: pointer; transition: 0.3s;
+}
+
+/* แถบแจ้งเตือนซ้ายบน มาตรฐาน 450px แบน */
+.standard-toast-pop {
+    position: fixed; top: 20px; left: -500px; /* เริ่มจากนอกจอซ้าย */
+    width: 450px; background: #fff; z-index: 999999;
+    box-shadow: 10px 10px 30px rgba(0,0,0,0.2);
+    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+.standard-toast-pop.active { left: 20px; }
+
+.toast-content { display: flex; align-items: center; padding: 15px; }
+.toast-icon-box {
+    width: 40px; height: 40px; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 20px; margin-right: 10px; /* ห่าง 10px ตามสั่ง */
+}
+.success-bg { background: #2ecc71; }
+.error-bg { background: #e74c3c; }
+
+.toast-text { display: flex; flex-direction: column; }
+.toast-text b { font-size: 16px; color: #000; }
+.toast-text span { font-size: 14px; color: #666; }
+
+/* เส้น Time Bar ด้านล่าง */
+.toast-progress-bar {
+    position: absolute; bottom: 0; left: 0; height: 3px; width: 100%;
+}
+.success-bar { background: #2ecc71; }
+.error-bar { background: #e74c3c; }
+
+/* อนิเมชั่นเส้นวิ่งลดลง */
+@keyframes progressAnim {
+    from { width: 100%; }
+    to { width: 0%; }
+}
+.active .toast-progress-bar {
+    animation: progressAnim 2s linear forwards;
+}
+</style>
+
+<style>
+/* หน้าจอใส่รหัส - ตั้งต้นให้ซ่อนไว้ (display: none) */
+.vip-auth-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+    background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(15px);
+    z-index: 999998;
+    display: none; /* ซ่อนไว้ก่อนกดเมนู */
+    align-items: center; justify-content: center;
+}
+
+/* การ์ดใส่รหัส - ปรับให้มนพรีเมียม */
+.vip-card-premium {
+    width: 450px; background: #0a0a0a; border: 1px solid #222;
+    padding: 40px; text-align: center; 
+    border-radius: 20px; /* เพิ่มความมนตามสั่ง */
+}
+
+/* แถบแจ้งเตือนซ้ายบน - ปรับให้มนพรีเมียม */
+.standard-toast-pop {
+    position: fixed; top: 20px; left: -500px; 
+    width: 400px; background: #fff; z-index: 999999;
+    border-radius: 15px; /* เพิ่มความมนให้ค่าเขียว/ค่าแดง */
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    overflow: hidden; /* เพื่อให้เส้น Time Bar ไม่ทะลุความมน */
+    transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+.standard-toast-pop.active { left: 20px; }
+
+/* เส้น Time Bar วิ่งถอยหลัง */
+.toast-progress-bar {
+    position: absolute; bottom: 0; left: 0; height: 4px; width: 100%;
+}
+</style>
+<style>
+    /* ปรับแต่งไอคอนให้เป็นเส้นบางๆ */
+    .sub-item i {
+        font-weight: 300; /* ทำให้เส้นบางลง */
+        margin-right: 10px;
+        color: var(--main-color);
+        font-size: 1.1rem;
+    }
+</style>
+
+<a href="banner.html" class="sub-item">
+    <i class="fa-regular fa-memo-circle-info"></i> ตั้งค่าสถิติหน้าเว็บไซต์
+</a>
+
+<style>
+    /* ใส่ CSS นี้เพิ่มเข้าไปครับ ไอคอนจะกลายเป็นเส้นสวยทันที */
+    .sub-item i {
+        -webkit-text-stroke: 1px var(--ui-card-bg); /* ใช้สีพื้นหลังตัดเส้นให้ดูบางลง */
+        font-size: 1.1rem;
+        width: 25px;
+        text-align: center;
+        color: var(--main-color);
+    }
+</style>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="site-title">Category View | RIS STORE</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.0/css/all.css">
+
+    <style>
+        /* --- [คงเดิม] ตัวแปรหลักเชื่อมโยงหน้าจัดการธีม --- */
+        :root {
+            --main-red: #ff0000;
+            --font-color: #ffffff;
+            --ui-card-bg: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { margin: 0; min-height: 100vh; color: #fff; overflow-x: hidden; background-color: #050505; }
+
+        /* --- [คงเดิม] 1. Background Premium (จุดเทาขาวตามโค้ดพี่) --- */
+        .background-premium {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1.2px, transparent 1.2px);
+            background-repeat: repeat; background-size: 25px 25px;
+        }
+        .background-premium::before {
+            content: ""; position: absolute; top: -15%; left: 50%; transform: translateX(-50%);
+            width: 130%; height: 60%; background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, transparent 70%);
+            pointer-events: none; filter: blur(30px);
+        }
+        @media (min-width: 1024px) { .background-premium { background-size: 50px 50px; } }
+
+        /* --- [คงเดิม] 2. Top Navigation (แถบดำโปร่งแสง) --- */
+        .top-nav {
+            position: sticky; top: 0; z-index: 1000; padding: 15px 0;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .nav-container { max-width: 1100px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .back-home-btn { display: flex; align-items: center; gap: 10px; background: none; border: none; color: #fff; font-size: 15px; cursor: pointer; text-decoration: none; transition: 0.3s; }
+        .back-home-btn:hover { color: var(--main-red); transform: translateX(-5px); }
+        .back-home-btn i { font-size: 20px; color: var(--main-red); }
+
+        /* --- [คงเดิม] 3. Content Layout --- */
+        .site-wrapper { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        .breadcrumb { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #555; margin-bottom: 20px; }
+        .breadcrumb a { color: inherit; text-decoration: none; transition: 0.2s; }
+        .breadcrumb span.active { color: var(--main-red); font-weight: 500; }
+
+        .category-header { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+        .category-header i { font-size: 28px; color: var(--main-red); }
+
+        /* --- [คงเดิม] 4. Filter Bar (ระบบจัดเรียง) --- */
+        .filter-wrapper { position: relative; margin-bottom: 25px; }
+        .filter-bar {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px; padding: 14px 20px; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .filter-dropdown {
+            background: #0d0d0d; border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; display: none; position: absolute; width: 100%; z-index: 100;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8); margin-top: 5px; overflow: hidden;
+        }
+        .filter-item { padding: 14px 20px; display: flex; align-items: center; gap: 15px; cursor: pointer; color: #aaa; transition: 0.2s; }
+        .filter-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+
+        /* --- [คงเดิม] 5. Product Cards (เส้นขอบขีดจิ๋วแต่คม) --- */
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+
+        .item-card {
+            background-color: var(--ui-card-bg) !important;
+            border-radius: 20px; padding: 12px; position: relative; transition: 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important; 
+            overflow: hidden;
+        }
+        .item-card:hover { 
+            transform: translateY(-8px); 
+            box-shadow: 0 15px 40px -15px var(--main-red); 
+            border: 1px solid var(--main-red) !important; 
+        }
+
+        .item-img-wrap { 
+            width: 100%; aspect-ratio: 1/1; background: rgba(0,0,0,0.03); 
+            border-radius: 15px; overflow: hidden; margin-bottom: 12px; 
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .item-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+        .item-name { 
+            font-size: 19px; font-weight: 600; margin-bottom: 15px; display: block; 
+            color: var(--font-color) !important;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .item-footer { display: flex; justify-content: space-between; align-items: center; }
+        .buy-btn {
+            background: var(--main-red) !important; color: #fff; 
+            padding: 9px 22px; border-radius: 50px; text-decoration: none; 
+            font-weight: 500; font-size: 14px; transition: 0.3s; border: none; cursor: pointer;
+        }
+        .buy-btn:hover { filter: brightness(1.2); box-shadow: 0 5px 15px var(--main-red); }
+
+        .price-group { text-align: right; line-height: 1.1; }
+        .price-label { font-size: 10px; color: #888; display: block; }
+        .price-value { font-size: 18px; font-weight: 700; color: var(--main-red) !important; }
+
+        .stock-tag { 
+            position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.7); 
+            color: #fff; padding: 3px 10px; border-radius: 7px; font-size: 10px; 
+            backdrop-filter: blur(4px); z-index: 5; border: 1px solid rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-premium"></div>
+
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="home.html" class="back-home-btn">
+                <i class="fa-light fa-arrow-left"></i>
+                <span>กลับไปหน้าหลัก</span>
+            </a>
+            <div id="user-display" style="font-size: 13px; color: var(--main-red); font-weight: 300;"></div>
+        </div>
+    </nav>
+
+    <div class="site-wrapper">
+        <div class="breadcrumb">
+            <a href="home.html">หน้าหลัก</a>
+            <i class="fa-solid fa-chevron-right" style="font-size:8px;"></i>
+            <span class="active" id="bread-cat">หมวดหมู่</span>
+        </div>
+
+        <div class="category-header">
+            <i class="fa-light fa-layer-group"></i>
+            <h1 id="cat-title" style="font-size: 26px;">กำลังโหลด...</h1>
+        </div>
+
+        <div class="filter-wrapper">
+            <div class="filter-bar" onclick="toggleF()">
+                <span id="active-label"><i class="fa-light fa-sparkles" style="color:#00fbff; margin-right:10px;"></i> มาใหม่ล่าสุด</span>
+                <i class="fa-light fa-chevron-down"></i>
+            </div>
+            <div class="filter-dropdown" id="f-menu">
+                <div class="filter-item" onclick="applyF('new','มาใหม่ล่าสุด','#00fbff','fa-sparkles')"><i class="fa-light fa-sparkles" style="color:#00fbff;"></i> มาใหม่ล่าสุด</div>
+                <div class="filter-item" onclick="applyF('low','ราคา ต่ำ > สูง','#2ecc71','fa-arrow-up-wide-short')"><i class="fa-light fa-arrow-up-wide-short" style="color:#2ecc71;"></i> ราคา ต่ำ > สูง</div>
+                <div class="filter-item" onclick="applyF('high','ราคา สูง > ต่ำ','#e74c3c','fa-arrow-down-wide-short')"><i class="fa-light fa-arrow-down-wide-short" style="color:#e74c3c;"></i> ราคา สูง > ต่ำ</div>
+            </div>
+        </div>
+
+        <div id="product-list" class="product-grid">
+            <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+                <i class="fa-light fa-spinner-third fa-spin" style="font-size: 40px; color: var(--main-red);"></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentItems = [];
+
+        function syncTheme() {
+            const main = localStorage.getItem('main-color') || '#ff0000';
+            const font = localStorage.getItem('font-color') || '#ffffff';
+            const ui = localStorage.getItem('ui-color') || '#ffffff';
+            document.documentElement.style.setProperty('--main-red', main);
+            document.documentElement.style.setProperty('--font-color', font);
+            document.documentElement.style.setProperty('--ui-card-bg', ui);
+        }
+
+        function initCategoryPage() {
+            const params = new URLSearchParams(window.location.search);
+            const targetCat = params.get('cat');
+            if(!targetCat) { window.location.href = 'home.html'; return; }
+
+            document.getElementById('cat-title').innerText = targetCat;
+            document.getElementById('bread-cat').innerText = targetCat;
+
+            const allItems = JSON.parse(localStorage.getItem('site_items')) || [];
+            currentItems = allItems.filter(item => item.category === targetCat);
+            
+            // เริ่มต้นที่ "มาใหม่ล่าสุด" เสมอ
+            applyF('new','มาใหม่ล่าสุด','#00fbff','fa-sparkles');
+        }
+
+        function renderProducts(items) {
+            const container = document.getElementById('product-list');
+            if(items.length === 0) {
+                container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:100px; opacity:0.3;"><h3>ยังไม่มีสินค้าในหมวดหมู่นี้</h3></div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(item => `
+                <div class="item-card">
+                    <div class="stock-tag">STOCK: ${item.stock ? item.stock.length : 0}</div>
+                    <div class="item-img-wrap">
+                        <img src="${item.img || 'https://placehold.co/400'}" alt="${item.name}">
+                    </div>
+                    <span class="item-name">${item.name}</span>
+                    <div class="item-footer">
+                        <button class="buy-btn" onclick="handleOrder('${item.name}')">สั่งซื้อได้เลย</button>
+                        <div class="price-group">
+                            <span class="price-label">ราคาสินค้า</span>
+                            <span class="price-value">${item.price || '0'}.-</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.toggleF = () => {
+            const m = document.getElementById('f-menu');
+            m.style.display = (m.style.display === 'block') ? 'none' : 'block';
+        }
+
+        /* --- ปรับปรุงระบบ Filter ตามสั่ง --- */
+        window.applyF = (type, text, color, icon) => {
+            document.getElementById('active-label').innerHTML = `<i class="fa-light ${icon}" style="color:${color}; margin-right:10px;"></i> ${text}`;
+            document.getElementById('f-menu').style.display = 'none';
+
+            let sorted = [...currentItems];
+
+            if(type === 'new') {
+                // สินค้าใหม่สุด (ที่พึ่งเพิ่มใน Array) จะอยู่อันแรก
+                sorted.reverse(); 
+            } else if(type === 'low') {
+                // ราคา ต่ำไปสูง
+                sorted.sort((a,b) => parseFloat(a.price || 0) - parseFloat(b.price || 0));
+            } else if(type === 'high') {
+                // ราคา สูงไปต่ำ
+                sorted.sort((a,b) => parseFloat(b.price || 0) - parseFloat(a.price || 0));
+            }
+            
+            renderProducts(sorted);
+        }
+
+        function handleOrder(name) {
+    // พอกดปุ่ม มันจะวิ่งไปหน้า product.html พร้อมส่งชื่อสินค้าไปด้วย
+    window.location.href = `product.html?name=${encodeURIComponent(name)}`;
+}
+        window.onload = () => {
+            syncTheme();
+            initCategoryPage();
+            const user = JSON.parse(localStorage.getItem('current-user'));
+            if(user) document.getElementById('user-display').innerText = `USER: ${user.username.toUpperCase()}`;
+            window.onclick = (e) => {
+                if (!e.target.matches('.filter-bar') && !e.target.matches('.filter-bar *')) {
+                    document.getElementById('f-menu').style.display = 'none';
+                }
+            }
+        };
+    </script>
+    
+    
+    
+ <script>
+    (function initCNYSlow() {
+        // เช็คสัญญาณจากหลังบ้าน [cite: 2026-02-21]
+        if (localStorage.getItem('active_particle') !== 'cny') return;
+
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['🧧', '🏮', '🍊', '✨', '🪙', '🧧'];
+        const count = 18; // จำนวนชิ้นกำลังสวย ไม่บังเนื้อหาหน้าเว็บ
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            const size = Math.random() * 12 + 18; // ขนาด 18px - 30px
+            const left = Math.random() * 100;
+            
+            // ความช้าจัดๆ: 14 - 22 วินาทีต่อรอบ
+            const duration = Math.random() * 8 + 14; 
+            const delay = Math.random() * -20;
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.3));
+                will-change: transform;
+                animation: cnySuperSlow ${duration}s linear infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation สำหรับตุจีน: ตกช้า + หมุนแบบนุ่มนวล */
+    @keyframes cnySuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        15% { opacity: 0.9; }
+        50% { 
+            /* ส่ายซ้ายขวาแบบเบาๆ เหมือนใบไม้ร่วง */
+            transform: translateY(50vh) rotate(180deg) translateX(-30px); 
+        }
+        85% { opacity: 0.9; }
+        100% { 
+            transform: translateY(110vh) rotate(360deg) translateX(20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+
+<script>
+    (function initHalloweenSlow() {
+        // เช็คสัญญาณจากหลังบ้าน [cite: 2026-02-21]
+        if (localStorage.getItem('active_particle') !== 'halloween') return;
+
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['🎃', '👻', '🦇', '💀', '🕸️', '👻'];
+        const count = 15; // จำนวนชิ้นน้อยๆ แต่เน้นอารมณ์หลอนๆ
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            const size = Math.random() * 15 + 20; // ขนาด 20px - 35px ใหญ่หน่อยจะได้เห็นชัดๆ
+            const left = Math.random() * 100;
+            
+            // ความช้าแบบวิญญาณลอย: 18 - 28 วินาทีต่อรอบ (ช้าที่สุดในบรรดา 3 ฤดู)
+            const duration = Math.random() * 10 + 18; 
+            const delay = Math.random() * -25;
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 10px rgba(255, 120, 0, 0.4));
+                will-change: transform;
+                animation: halloweenSuperSlow ${duration}s ease-in-out infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            // ถ้าเป็นผี 👻 ให้จางลงนิดนึงเพื่อให้ดูเหมือนวิญญาณ
+            if (p.innerText === '👻') p.style.opacity = "0.6";
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation สำหรับฮาโลวีน: เน้นความพลิ้วไหวแบบไม่สม่ำเสมอ */
+    @keyframes halloweenSuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        10% { opacity: 0.8; }
+        33% { transform: translateY(35vh) rotate(-20deg) translateX(50px); }
+        66% { transform: translateY(70vh) rotate(20deg) translateX(-50px); }
+        90% { opacity: 0.8; }
+        100% { 
+            transform: translateY(110vh) rotate(0deg) translateX(20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+
+<script>
+    (function initXmasSlow() {
+        // เช็คว่าหลังบ้านเปิด Xmas ไว้หรือไม่
+        if (localStorage.getItem('active_particle') !== 'xmas') return;
+
+        // ดึง wrapper มาใช้ (ถ้าไม่มีให้สร้างใหม่)
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['❄️', '☃️', '🎄', '🎁', '🦌', '✨', '❄️'];
+        const count = 25; // จำนวนชิ้นกำลังดี ไม่รกตา
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            // สุ่มขนาดให้มีมิติ ใกล้/ไกล
+            const size = Math.random() * 15 + 15; 
+            const left = Math.random() * 100;
+            
+            // ปรับความช้า: 15 - 25 วินาทีต่อการตก 1 รอบ (ช้ากว่าเดิม 2 เท่า)
+            const duration = Math.random() * 10 + 15; 
+            const delay = Math.random() * -20; // ให้เริ่มตกทันทีแบบกระจายตัว
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
+                will-change: transform;
+                animation: xmasSuperSlow ${duration}s linear infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            // ถ้าเป็นเกล็ดหิมะ ให้จางลงอีกนิดเพื่อให้ดูเนียน
+            if (p.innerText === '❄️') p.style.opacity = "0.5";
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation พิเศษ: ตกช้ามาก + ส่ายเป็นคลื่นนุ่มๆ */
+    @keyframes xmasSuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        10% { opacity: 0.8; }
+        50% { 
+            /* ส่ายไปทางขวา 40px ตอนกลางทาง */
+            transform: translateY(55vh) rotate(180deg) translateX(40px); 
+        }
+        90% { opacity: 0.8; }
+        100% { 
+            /* จบที่ระยะ 110vh พร้อมส่ายกลับ */
+            transform: translateY(110vh) rotate(360deg) translateX(-20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+   
+    
+    
+    
+    
+    
+    
+    
+    
+</body>
+</html>

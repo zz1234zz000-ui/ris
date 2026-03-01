@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | RIS STORE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --main-red: #ff0000;
+            --bg-black: #000000;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --text-color: #ffffff;
+            --border-glow: rgba(255, 0, 0, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--text-color);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .dash-container { max-width: 1200px; margin: 0 auto; }
+
+        .back-btn {
+            text-decoration: none; color: var(--text-color);
+            display: inline-flex; align-items: center; gap: 8px;
+            margin-bottom: 20px; font-size: 0.9rem; opacity: 0.8;
+            transition: 0.3s;
+        }
+        .back-btn:hover { opacity: 1; color: var(--main-red); }
+
+        /* การ์ดตัวเลขสรุป */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px; margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); border-color: var(--main-red); }
+        .stat-card i { font-size: 1.5rem; color: var(--main-red); margin-bottom: 10px; }
+        .stat-card h3 { font-size: 0.85rem; opacity: 0.7; font-weight: 300; }
+        .stat-card p { font-size: 1.4rem; font-weight: 600; margin-top: 5px; }
+
+        /* โซนกราฟ */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 25px;
+        }
+
+        .chart-header { margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .chart-header h2 { font-size: 1rem; font-weight: 400; }
+
+        @media (max-width: 768px) {
+            .chart-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dash-container">
+        <a href="admin.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> กลับหน้าจัดการ</a>
+        
+        <div class="chart-header">
+            <i class="fa-solid fa-chart-pie" style="color: var(--main-red);"></i>
+            <h2>ภาพรวมระบบหลังบ้าน</h2>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fa-solid fa-wallet"></i>
+                <h3>ยอดเติมเงิน</h3>
+                <p>฿ 15,250</p>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <h3>ยอดการขาย</h3>
+                <p>฿ 12,800</p>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-coins"></i>
+                <h3>พ้อยรวมทั้งหมด</h3>
+                <p>450,000 P</p>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-box"></i>
+                <h3>การสั่งซื้อรวม</h3>
+                <p>1,240 รายการ</p>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card">
+                <div class="chart-header"><h2>สถิติรายสัปดาห์ (กราฟเส้น)</h2></div>
+                <canvas id="lineChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header"><h2>ยอดคำสั่งซื้อ (กราฟกลม)</h2></div>
+                <canvas id="doughnutChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ดึงสีหลักจาก Theme
+        const mainColor = localStorage.getItem('main-color') || '#ff0000';
+        document.documentElement.style.setProperty('--main-red', mainColor);
+        document.documentElement.style.setProperty('--border-glow', mainColor + '44');
+
+        // --- กราฟเส้น ---
+        const ctxLine = document.getElementById('lineChart').getContext('2d');
+        new Chart(ctxLine, {
+            type: 'line',
+            data: {
+                labels: ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'],
+                datasets: [{
+                    label: 'ยอดการขาย',
+                    data: [1200, 1900, 1500, 2500, 2200, 3000, 4500],
+                    borderColor: mainColor,
+                    backgroundColor: mainColor + '22',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#888' } },
+                    x: { grid: { display: false }, ticks: { color: '#888' } }
+                }
+            }
+        });
+
+        // --- กราฟกลม (Doughnut) ---
+        const ctxDoughnut = document.getElementById('doughnutChart').getContext('2d');
+        new Chart(ctxDoughnut, {
+            type: 'doughnut',
+            data: {
+                labels: ['สำเร็จ', 'รอดำเนินการ', 'ยกเลิก'],
+                datasets: [{
+                    data: [85, 10, 5],
+                    backgroundColor: [mainColor, '#333', '#111'],
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: '#fff', font: { family: 'Kanit' } } }
+                },
+                cutout: '70%'
+            }
+        });
+    </script>
+</body>
+</html>

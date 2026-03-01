@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Category Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.0/css/all.css">
+    
+    <style>
+        :root {
+            --theme-color: #00fbff; 
+            --bg-dark: #000000;
+            --border-neon: 1px solid var(--theme-color);
+            --border-soft: 1px solid rgba(255, 255, 255, 0.1);
+            --primary-blue: #7066e0;
+            --success-green: #A5DC86;
+        }
+
+        body { 
+            margin: 0; background: var(--bg-dark); 
+            font-family: 'Kanit', sans-serif; color: #fff;
+            min-height: 100vh;
+        }
+
+        .admin-nav-container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
+
+        /* --- ✨ แถบ Header ที่หายไป (ดึงกลับมาแล้ว) --- */
+        .btn-back-admin {
+            display: inline-flex; align-items: center; padding: 8px 18px;
+            border: var(--border-neon); border-radius: 50px; color: #fff;
+            text-decoration: none; font-size: 13px; margin-bottom: 25px; gap: 8px;
+            background: rgba(0,0,0,0.3); transition: 0.3s;
+        }
+        .btn-back-admin:hover { background: var(--theme-color); color: #000; }
+
+        .header-box-mini {
+            border: var(--border-neon); border-radius: 15px; padding: 20px 30px;
+            display: flex; align-items: center; gap: 20px; background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px); margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,251,255,0.1);
+        }
+
+        .header-icon-mini {
+            width: 50px; height: 50px; background: var(--theme-color);
+            border-radius: 12px; display: flex; align-items: center;
+            justify-content: center; font-size: 24px; color: #000;
+            box-shadow: 0 0 20px var(--theme-color);
+        }
+
+        /* --- UI ฟอร์มและปุ่มเพิ่ม --- */
+        .btn-add-main {
+            background: #fff; color: #000; border: none; padding: 12px 25px;
+            border-radius: 10px; font-weight: 700; cursor: pointer; 
+            margin-bottom: 25px; transition: 0.3s; display: flex; align-items: center; gap: 10px;
+        }
+        .btn-add-main:hover { transform: scale(1.02); box-shadow: 0 0 15px rgba(255,255,255,0.2); }
+
+        /* --- รายการหมวดหมู่แบบ Card (เหมือนเพิ่มสินค้า) --- */
+        .preview-section { border: var(--border-soft); border-radius: 15px; padding: 10px; background: rgba(255, 255, 255, 0.02); }
+        .cat-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 20px; border-bottom: var(--border-soft);
+        }
+        .cat-item:last-child { border-bottom: none; }
+        .cat-info { display: flex; align-items: center; gap: 20px; }
+        .img-thumb { width: 90px; height: 55px; object-fit: cover; border-radius: 8px; border: 1px solid #333; }
+
+        /* --- Modal Settings (450px) --- [cite: 2026-02-21] */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); display: none;
+            justify-content: center; align-items: center; z-index: 9999;
+            backdrop-filter: blur(5px);
+        }
+        .modal-card {
+            background: #0d0d0d; padding: 30px; border-radius: 20px;
+            width: 450px; border: var(--border-soft); position: relative;
+            animation: popIn 0.3s ease-out;
+        }
+
+        /* Modal แจ้งเตือนขาว แบน (ตามสั่ง 100%) [cite: 2026-02-21] */
+        .modal-white { 
+            background: #fff !important; color: #333 !important; 
+            border-radius: 0px !important; border: none !important; text-align: center; 
+        }
+
+        /* สไตล์ฟอร์มใน Modal */
+        .form-label { display: block; font-size: 14px; color: var(--theme-color); margin-bottom: 8px; text-align: left; }
+        .form-input {
+            width: 100%; padding: 14px; background: #000; border: 1px solid #333;
+            border-radius: 10px; color: #fff; font-family: 'Kanit'; box-sizing: border-box;
+            margin-bottom: 20px; outline: none;
+        }
+        .form-input:focus { border-color: var(--theme-color); }
+
+        .category-upload {
+            width: 100%; height: 220px; background: #000; border: 2px dashed #333;
+            border-radius: 12px; position: relative; cursor: pointer; overflow: hidden;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .category-upload img { width: 100%; height: 100%; object-fit: cover; position: absolute; }
+
+        /* Icon & Animation (สไตล์ของพี่) */
+        .icon-circle { width: 100px; height: 100px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 10px; } /* ห่าง 10px [cite: 2026-02-21] */
+        .icon-question { border: 4px solid #c8d6e5; color: #8395a7; font-size: 60px; }
+        .success-checkmark { width: 80px; height: 80px; margin: 0 auto 10px; position: relative; } /* ห่าง 10px [cite: 2026-02-21] */
+        .check-icon { width: 80px; height: 80px; position: relative; border-radius: 50%; border: 4px solid rgba(165, 220, 134, 0.2); }
+        .check-icon::after {
+            content: ''; position: absolute; inset: -4px; border-radius: 50%;
+            border: 4px solid var(--success-green); border-left-color: transparent; border-bottom-color: transparent;
+            animation: rotateCircle 0.6s ease-out forwards;
+        }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 5px; } /* ข้อความห่างปุ่ม 5px [cite: 2026-02-21] */
+        .btn { flex: 1; padding: 12px; border-radius: 8px; border: none; cursor: pointer; font-family: 'Kanit'; font-weight: 600; }
+        .btn-save { background: var(--theme-color); color: #000; }
+        .btn-close { background: #222; color: #fff; }
+        .btn-confirm { background: var(--primary-blue); color: #fff; }
+
+        @keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes rotateCircle { 0% { transform: rotate(-45deg); opacity: 0; } 100% { transform: rotate(315deg); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="admin-nav-container">
+        <a href="admin.html" class="btn-back-admin"><i class="fa-solid fa-arrow-left"></i> กลับหน้าแอดมิน</a>
+        
+        <div class="header-box-mini">
+            <div class="header-icon-mini"><i class="fa-light fa-grid-2"></i></div>
+            <div>
+                <h2 style="margin:0; font-size: 22px; letter-spacing: 1px;">จัดการหมวดหมู่สินค้า</h2>
+                <p style="margin:2px 0 0 0; color:var(--theme-color); font-size: 13px; opacity: 0.8;">CATEGORY MANAGEMENT SYSTEM</p>
+            </div>
+        </div>
+
+        <button class="btn-add-main" onclick="openAddModal()">
+            <i class="fa-solid fa-plus-circle"></i> เพิ่มหมวดหมู่ใหม่
+        </button>
+
+        <div class="preview-section" id="catListBody"></div>
+    </div>
+
+    <div id="editModal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 id="modalTitle" style="margin:0 0 20px 0; color:var(--theme-color); font-weight:500; text-align:center;">ADD NEW CATEGORY</h3>
+            
+            <label class="form-label">ชื่อหมวดหมู่</label>
+            <input type="text" id="cat_name" class="form-input" placeholder="เช่น: บริการเช่าเว็บไซต์ 49 บาท">
+
+            <label class="form-label">รูปภาพหน้าปก</label>
+            <div class="category-upload" onclick="document.getElementById('file_input').click()">
+                <img id="img_preview" style="display:none;">
+                <div id="upload_ui" style="text-align:center;">
+                    <i class="fa-light fa-cloud-arrow-up" style="font-size:40px; color:#333; margin-bottom:10px; display:block;"></i>
+                    <span style="color:#444; font-size:13px;">คลิกเพื่ออัปโหลดภาพ</span>
+                </div>
+            </div>
+            <input type="file" id="file_input" hidden accept="image/*" onchange="previewImage(this)">
+            <input type="hidden" id="cat_img_data">
+
+            <div class="btn-group" style="margin-top:25px;">
+                <button class="btn btn-save" onclick="saveData()">บันทึกข้อมูล</button>
+                
+                <button class="btn btn-close" onclick="closeM('editModal')">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-card modal-white">
+            <div class="icon-circle icon-question">?</div>
+            <h2 style="margin:0;">ยืนยันการลบ</h2>
+            <p style="color:#666; margin-bottom: 20px;">คุณแน่ใจใช่หรือไม่ที่จะลบหมวดหมู่นี้?</p>
+            <div class="btn-group">
+                <button class="btn btn-confirm" onclick="executeDelete()">ตกลง</button>
+                <button class="btn btn-close" style="background:#eee; color:#333;" onclick="closeM('confirmModal')">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="successModal" class="modal-overlay">
+        <div class="modal-card modal-white">
+            <div class="success-checkmark">
+                <div class="check-icon">
+                    <span class="icon-line line-tip"></span>
+                    <span class="icon-line line-long"></span>
+                </div>
+            </div>
+            <h2>ดำเนินการสำเร็จ</h2>
+            <p style="color:#666; margin-bottom: 20px;">ข้อมูลถูกบันทึกเรียบร้อยแล้ว</p>
+            <button class="btn btn-confirm" style="width:120px; flex:none; margin:0 auto;" onclick="closeM('successModal')">ตกลง</button>
+        </div>
+    </div>
+
+    <script>
+        let categories = JSON.parse(localStorage.getItem('site_categories')) || [];
+        let editIndex = null, deleteIndex = null;
+
+        function applyTheme() {
+            const mainColor = localStorage.getItem('main-color') || '#00fbff';
+            document.documentElement.style.setProperty('--theme-color', mainColor);
+        }
+
+        function renderList() {
+            const listBody = document.getElementById('catListBody');
+            listBody.innerHTML = categories.map((cat, index) => `
+                <div class="cat-item">
+                    <div class="cat-info">
+                        <img src="${cat.img}" class="img-thumb">
+                        <span style="font-size:16px; font-weight:500;">${cat.name}</span>
+                    </div>
+                    <div>
+                        <button onclick="openEdit(${index})" style="background:none; border:1px solid #333; color:#aaa; padding:6px 15px; border-radius:6px; cursor:pointer;">แก้ไข</button>
+                        <button onclick="askDelete(${index})" style="background:none; border:none; color:#ff4d4d; padding:6px 15px; cursor:pointer; margin-left:10px;">ลบ</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function previewImage(input) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('img_preview').src = e.target.result;
+                    document.getElementById('img_preview').style.display = 'block';
+                    document.getElementById('upload_ui').style.display = 'none';
+                    document.getElementById('cat_img_data').value = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function openAddModal() {
+            editIndex = null;
+            document.getElementById('modalTitle').innerText = "ADD NEW CATEGORY";
+            document.getElementById('cat_name').value = '';
+            document.getElementById('cat_img_data').value = '';
+            document.getElementById('img_preview').style.display = 'none';
+            document.getElementById('upload_ui').style.display = 'block';
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function openEdit(index) {
+            editIndex = index;
+            const cat = categories[index];
+            document.getElementById('modalTitle').innerText = "EDIT CATEGORY";
+            document.getElementById('cat_name').value = cat.name;
+            document.getElementById('cat_img_data').value = cat.img;
+            document.getElementById('img_preview').src = cat.img;
+            document.getElementById('img_preview').style.display = 'block';
+            document.getElementById('upload_ui').style.display = 'none';
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function saveData() {
+            const name = document.getElementById('cat_name').value;
+            const img = document.getElementById('cat_img_data').value;
+            if(!name || !img) return alert('กรุณาใส่ข้อมูลให้ครบ');
+            if(editIndex !== null) categories[editIndex] = { name, img };
+            else categories.push({ name, img });
+            localStorage.setItem('site_categories', JSON.stringify(categories));
+            closeM('editModal'); renderList();
+            setTimeout(() => { document.getElementById('successModal').style.display = 'flex'; }, 300);
+        }
+
+        function askDelete(index) { deleteIndex = index; document.getElementById('confirmModal').style.display = 'flex'; }
+        function executeDelete() {
+            categories.splice(deleteIndex, 1);
+            localStorage.setItem('site_categories', JSON.stringify(categories));
+            closeM('confirmModal'); renderList();
+            setTimeout(() => { document.getElementById('successModal').style.display = 'flex'; }, 300);
+        }
+
+        function closeM(id) { document.getElementById(id).style.display = 'none'; }
+        document.addEventListener('DOMContentLoaded', () => { applyTheme(); renderList(); });
+    </script>
+    
+    
+    
+    
+    
+</body>
+</html>

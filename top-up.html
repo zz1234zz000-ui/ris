@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เติมเงินเข้าระบบ - RIS STORE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.0/css/all.css">
+    
+    <style>
+        :root { 
+            --main-color: #ff0000; 
+            --admin-bg: #0d0d0d;
+            --card-glass: rgba(20, 20, 20, 0.9);
+            --icon-green: #4ade80;
+        }
+        body { margin: 0; background: #000; font-family: 'Kanit', sans-serif; color: #fff; padding-top: 80px; overflow-x: hidden; }
+
+        .admin-header {
+            position: fixed; top: 0; left: 0; width: 100%; height: 70px;
+            background: var(--admin-bg); border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 5%; box-sizing: border-box; z-index: 10001;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        .header-left { display: flex; align-items: center; gap: 20px; }
+        .btn-home {
+            background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 15px; border-radius: 8px; text-decoration: none; font-size: 14px;
+            display: flex; align-items: center; gap: 8px; transition: 0.3s;
+        }
+        .btn-home:hover { background: var(--main-color); border-color: var(--main-color); }
+
+        .container { display: flex; flex-direction: column; align-items: center; padding: 40px 20px; }
+        .topup-card {
+            width: 100%; max-width: 450px; background: var(--card-glass);
+            border-radius: 24px; padding: 35px; border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            animation: cardSlideUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        @keyframes cardSlideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+        .points-display { border-left: 4px solid var(--main-color); padding-left: 20px; margin-bottom: 30px; }
+        .points-display span { font-size: 38px; font-weight: 600; color: #fff; display: block; }
+
+        .gift-image-new { width: 100%; border-radius: 15px; margin-bottom: 25px; display: block; }
+
+        .input-premium {
+            width: 100%; background: #fff; border: 2px solid transparent; padding: 18px 20px;
+            border-radius: 15px; font-family: 'Kanit'; font-size: 15px; color: #000; outline: none; 
+            transition: 0.3s; box-sizing: border-box;
+        }
+        .input-premium:focus { border-color: var(--main-color); box-shadow: 0 0 15px rgba(255,0,0,0.2); }
+
+        .btn-pay {
+            width: 100%; background: var(--main-color); color: #fff; border: none;
+            padding: 18px; border-radius: 15px; font-weight: 600; cursor: pointer;
+            margin-top: 20px; transition: 0.3s; font-size: 16px; box-shadow: 0 8px 15px rgba(255,0,0,0.2);
+        }
+
+        /* MODALS 450PX Standard [cite: 2026-02-21] */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.92); display: none; justify-content: center; align-items: center; z-index: 20000;
+        }
+        .modal-card { background: #fff; padding: 40px; border-radius: 20px; text-align: center; width: 450px; color: #000; }
+        
+        .success-checkmark { width: 80px; height: 80px; margin: 0 auto 15px; border-radius: 50%; border: 4px solid var(--icon-green); position: relative; }
+        .success-checkmark::after { content: ''; position: absolute; left: 18px; top: 35px; width: 35px; height: 18px; border-left: 5px solid var(--icon-green); border-bottom: 5px solid var(--icon-green); transform: rotate(-45deg); }
+        
+        .error-x { width: 80px; height: 80px; margin: 0 auto 15px; border-radius: 50%; border: 4px solid #ff4757; position: relative; display: flex; justify-content: center; align-items: center; }
+        .error-x::before, .error-x::after { content: ''; position: absolute; width: 40px; height: 5px; background: #ff4757; border-radius: 10px; }
+        .error-x::before { transform: rotate(45deg); } .error-x::after { transform: rotate(-45deg); }
+    </style>
+</head>
+<body>
+
+    <header class="admin-header">
+        <div class="header-left">
+            <img src="https://img5.pic.in.th/file/secure-sv1/-503_20260217145642.png" height="40">
+            <a href="home.html" class="btn-home"><i class="fa-light fa-house"></i> กลับหน้าหลัก</a>
+        </div>
+        <div class="header-right">
+            <div style="background: #1a1a1a; padding: 5px 15px; border-radius: 30px; border: 1px solid #333;">
+                <i class="fa-light fa-circle-user" style="color:var(--main-color)"></i>
+                <span id="header-user-name" style="font-size:14px;">GUEST</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="topup-card">
+            <div class="points-display">
+                <span id="ui-pts-main">0.00</span>
+                <label style="color:#666; font-size:12px;">AVAILABLE BALANCE (THB)</label>
+            </div>
+            
+            <img src="https://img2.pic.in.th/topup76717f91f5181b9b.png" class="gift-image-new">
+            
+            <input type="text" id="gift-link" class="input-premium" placeholder="วางลิงก์ซองอั่งเปาที่นี่...">
+            <button class="btn-pay" onclick="askConfirm()">ตรวจสอบและยืนยัน</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="pop-ask">
+        <div class="modal-card">
+            <i class="fa-light fa-shield-check" style="font-size:60px; color:var(--main-color); margin-bottom:15px;"></i>
+            <h2>ยืนยันรายการ?</h2>
+            <p>คุณกำลังจะเติมเงินจำนวน 100 บาท</p>
+            <div style="margin-top:25px; display:flex; gap:10px;">
+                <button onclick="startTopup()" style="flex:1; background:var(--main-color); color:#fff; border:none; padding:15px; border-radius:12px; cursor:pointer; font-weight:600;">ยืนยัน</button>
+                <button onclick="closePop('pop-ask')" style="flex:1; background:#eee; color:#555; border:none; padding:15px; border-radius:12px; cursor:pointer; font-weight:600;">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="pop-success">
+        <div class="modal-card">
+            <div class="success-checkmark"></div>
+            <h2>สำเร็จ!</h2>
+            <p id="success-txt">เติมเงิน 100 บาท เรียบร้อยแล้ว</p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="pop-error">
+        <div class="modal-card">
+            <div class="error-x"></div>
+            <h2>ผิดพลาด!</h2>
+            <p id="err-txt">ลิงก์ไม่ถูกต้อง หรือถูกใช้งานไปแล้ว</p>
+            <button onclick="closePop('pop-error')" style="background:#000; color:#fff; border:none; padding:12px 40px; border-radius:12px; margin-top:20px; cursor:pointer; width:100%;">ปิด</button>
+        </div>
+    </div>
+
+    <script>
+        function syncUser() {
+            const user = JSON.parse(localStorage.getItem('current-user')) || {username: 'Guest', points: 0};
+            document.getElementById('ui-pts-main').innerText = parseFloat(user.points).toLocaleString(undefined, {minimumFractionDigits: 2});
+            document.getElementById('header-user-name').innerText = user.username.toUpperCase();
+        }
+
+        function askConfirm() {
+            const link = document.getElementById('gift-link').value.trim();
+            const usedLinks = JSON.parse(localStorage.getItem('used-links')) || [];
+
+            // 1. เช็คว่าเป็นลิงก์อั่งเปาจริงไหม
+            if(!link.includes('gift.truemoney.com') || link.length < 25) {
+                showError("ลิงก์ไม่ถูกต้อง! กรุณาใช้ลิงก์อั่งเปาจริง");
+                return;
+            }
+
+            // 2. เช็คว่าใส่ซ้ำไหม
+            if(usedLinks.includes(link)) {
+                showError("ลิงก์นี้ถูกใช้งานไปแล้ว ห้ามใส่ซ้ำ!");
+                return;
+            }
+
+            document.getElementById('pop-ask').style.display = 'flex';
+        }
+
+        function startTopup() {
+            const link = document.getElementById('gift-link').value.trim();
+            closePop('pop-ask');
+            document.getElementById('pop-success').style.display = 'flex';
+
+            setTimeout(() => {
+                const amount = 100.00; // ล็อคราคา 100 บาท
+                let user = JSON.parse(localStorage.getItem('current-user')) || {username: 'Member', points: 0};
+                
+                // บันทึกพ้อยท์
+                user.points += amount;
+                localStorage.setItem('current-user', JSON.stringify(user));
+
+                // บันทึกว่าลิงก์นี้ใช้แล้ว ห้ามใช้ซ้ำ
+                let usedLinks = JSON.parse(localStorage.getItem('used-links')) || [];
+                usedLinks.push(link);
+                localStorage.setItem('used-links', JSON.stringify(usedLinks));
+
+                setTimeout(() => {
+                    syncUser();
+                    document.getElementById('success-txt').innerText = `เติมเงินสำเร็จ +${amount} บาท!`;
+                    setTimeout(() => { location.reload(); }, 1200);
+                }, 1000);
+            }, 2000);
+        }
+
+        function showError(msg) {
+            document.getElementById('err-txt').innerText = msg;
+            document.getElementById('pop-error').style.display = 'flex';
+        }
+
+        function closePop(id) { document.getElementById(id).style.display = 'none'; }
+        window.onload = syncUser;
+    </script>
+</body>
+</html>

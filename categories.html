@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="site-title">หมวดหมู่ทั้งหมด</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.0/css/all.css">
+
+    <style>
+        /* --- ตั้งค่าตัวแปรพื้นฐาน --- */
+        :root { 
+            --main-red: #ff0000; 
+            --ui-color: #000000; 
+        }
+        
+        body { 
+            margin: 0; 
+            font-family: 'Kanit', sans-serif; 
+            background-color: var(--ui-color); 
+            color: #fff; 
+            min-height: 100vh; 
+        }
+
+        /* --- Nav & Breadcrumb --- */
+        .top-nav { position: sticky; top: 0; z-index: 1000; padding: 12px 0; background: rgba(0,0,0,0.9); backdrop-filter: blur(15px); border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .nav-container { max-width: 1100px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .back-home-btn { display: flex; align-items: center; gap: 10px; background: none; border: none; color: #fff; font-family: 'Kanit'; font-size: 14px; cursor: pointer; }
+        .back-home-btn i { font-size: 18px; color: var(--main-red); }
+        .user-tag { font-size: 12px; color: #777; }
+        .user-tag span { color: var(--main-red); }
+
+        .breadcrumb { max-width: 1100px; margin: 15px auto 0; padding: 0 20px; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #555; }
+        .breadcrumb a { color: #555; text-decoration: none; }
+        .breadcrumb span { color: var(--main-red); }
+
+        /* --- Layout Container --- */
+        .site-container { max-width: 1100px; margin: 0 auto; padding: 20px 20px 60px; }
+        .section-header { margin-bottom: 25px; }
+        .title-group h2 { font-size: 22px; margin: 0; font-weight: 600; }
+        .title-group p { font-size: 13px; color: #555; margin: 0; }
+
+        /* --- Grid System --- */
+        .category-grid { 
+            display: grid; 
+            gap: 15px; 
+            grid-template-columns: 1fr; 
+        }
+        @media (min-width: 768px) { .category-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .category-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; } }
+
+        /* --- UI ใหม่: ดำสนิท / แบน / แถบจิ๋ว / ไม่มีเส้นขาว --- */
+        .cat-card {
+            text-decoration: none;
+            display: block;
+            background: #000000; /* ดำสนิท */
+            border-radius: 12px;
+            overflow: hidden;
+            border: none !important; /* ลบเส้นขาว/เทาออกทั้งหมด */
+            transition: 0.3s ease;
+            outline: none !important;
+            -webkit-tap-highlight-color: transparent !important;
+        }
+
+        /* กดแล้วขึ้นขอบสีตามธีมหมวดหมู่ (ล้างสีฟ้า) */
+        .cat-card:active, .cat-card:focus {
+            box-shadow: inset 0 0 0 3px var(--this-cat-color) !important;
+            outline: none !important;
+        }
+
+        .cat-banner { 
+            width: 100%; 
+            height: 160px; 
+            overflow: hidden;
+            border: none !important; 
+        }
+        
+        .cat-banner img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            display: block; 
+            transition: 0.5s;
+        }
+        .cat-card:hover .cat-banner img { transform: scale(1.05); }
+
+        /* แถบข้อมูลใต้ภาพ (ดำสนิท / ขนาดเล็กพิเศษ) */
+        .cat-info { 
+            padding: 8px 15px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            background: #000000; 
+            min-height: 45px;
+        }
+
+        .cat-text { flex: 1; min-width: 0; }
+
+        .cat-text h3 { 
+            margin: 0; 
+            font-size: 0.95rem; 
+            color: #ffffff; 
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .cat-desc { 
+            display: block;
+            font-size: 10px; 
+            color: #666666; /* คำอธิบายสีเทาเข้ม */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 250px;
+            margin-top: 1px;
+        }
+
+        .status-badge {
+            background: #111 !important; 
+            color: #fff !important;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 1px solid #333 !important;
+            margin-left: 10px;
+        }
+
+        /* --- Animation --- */
+        .reveal { opacity: 0; transform: translateY(20px); transition: all 0.5s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <div class="nav-container">
+            <button onclick="window.location.replace('home.html')" class="back-home-btn">
+                <i class="fa-light fa-door-open"></i>
+                <span>กลับไปหน้าหลัก</span>
+            </button>
+            <div id="user-display-box" class="user-tag"></div>
+        </div>
+    </nav>
+
+    <div class="breadcrumb">
+        <a href="home.html">หน้าหลัก</a>
+        <i class="fa-solid fa-chevron-right"></i>
+        <span>หมวดหมู่ทั้งหมด</span>
+    </div>
+
+    <div class="site-container">
+        <div class="section-header">
+            <div class="title-group">
+                <h2>หมวดหมู่ทั้งหมด</h2>
+                <p>All Categories List</p>
+            </div>
+        </div>
+        <div id="categories-display-grid" class="category-grid"></div>
+    </div>
+
+    <script>
+        // ฟังก์ชัน Animation เด้งทีละอัน
+        function startRevealEffect() {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach((el, index) => {
+                setTimeout(() => {
+                    el.classList.add('active');
+                }, index * 80);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. เชื่อมธีมและยูสเซอร์
+            const mainColor = localStorage.getItem('main-red') || localStorage.getItem('main-color') || '#ff0000';
+            const uiColor = localStorage.getItem('ui-color') || '#000000';
+            const user = JSON.parse(localStorage.getItem('current-user'));
+            
+            document.documentElement.style.setProperty('--main-red', mainColor);
+            document.body.style.backgroundColor = uiColor;
+            if(user) document.getElementById('user-display-box').innerHTML = `ยินดีต้อนรับ, <span>${user.username}</span>`;
+
+            // 2. ดึงข้อมูล
+            const categories = JSON.parse(localStorage.getItem('site_categories')) || [];
+            const allItems = JSON.parse(localStorage.getItem('site_items')) || []; 
+            const container = document.getElementById('categories-display-grid');
+
+            if (categories.length === 0) {
+                container.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:100px; color:#444;">ไม่พบหมวดหมู่</div>';
+                return;
+            }
+
+            // 3. Render พร้อมเชื่อมโยงข้อมูลหลังบ้าน
+            container.innerHTML = categories.map((cat) => {
+                const isEnglish = /^[A-Za-z0-9\s]+$/.test(cat.name);
+                const path = isEnglish ? cat.name.toLowerCase().trim().replace(/\s+/g, '') + '1.html' : 'gg' + Math.random().toString(36).substring(2, 8) + '.html';
+                const link = `category-view.html?cat=${encodeURIComponent(cat.name)}&path=${path}`;
+                
+                const itemCount = allItems.filter(item => item.category === cat.name).length;
+                const catThemeColor = cat.color || mainColor; 
+                
+                // ดักค่าคำอธิบาย (Description) จากหลังบ้าน
+                const description = cat.description || cat.desc || "คลิกเพื่อดูรายละเอียดเพิ่มเติม...";
+
+                return `
+                    <a href="${link}" class="cat-card reveal" style="--this-cat-color: ${catThemeColor};">
+                        <div class="cat-banner">
+                            <img src="${cat.img}" alt="${cat.name}" onerror="this.src='https://via.placeholder.com/400x200?text=No+Image'">
+                        </div>
+                        <div class="cat-info">
+                            <div class="cat-text">
+                                <h3>${cat.name}</h3>
+                                <span class="cat-desc">${description}</span>
+                            </div>
+                            <div class="status-badge">
+                                ${itemCount > 0 ? 'READY' : 'EMPTY'}
+                            </div>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+
+            // 4. สั่งเริ่ม Animation
+            startRevealEffect();
+        });
+    </script>
+    <div class="background-premium"></div>
+
+<style>
+    .background-premium {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: -1;
+        background-color: #050505; /* พื้นหลังดำสนิท [cite: 2026-02-22] */
+        
+        /* 1. จุดเทาขาว: ความคมชัด 0.15 ขนาด 1.2px คมชัดทุกหน้าจอ [cite: 2026-02-22] */
+        background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1.2px, transparent 1.2px);
+        background-repeat: repeat;
+        
+        /* [มือถือ] ช่องไฟ 25px สวยพอดีสำหรับแนวตั้ง [cite: 2026-02-22] */
+        background-size: 25px 25px; 
+        
+        overflow: hidden;
+    }
+
+    /* 2. [ปรับใหม่] เงาสีขาวด้านบน (Soft White Glow) - ลดความเข้มลงตามสั่ง [cite: 2026-02-22] */
+    .background-premium::before {
+        content: "";
+        position: absolute;
+        top: -15%; /* ดันขึ้นไปอีกเพื่อให้เห็นแค่ปลายแสงฟุ้งๆ */
+        left: 50%;
+        transform: translateX(-50%);
+        width: 130%; 
+        height: 60%;
+        /* ใช้สีขาวแค่ 0.04 (4%) เพื่อความนวลบาง [cite: 2026-02-22] */
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, transparent 70%);
+        pointer-events: none;
+        filter: blur(30px); /* เพิ่มความเบลอให้แสงดูเนียนไปกับพื้นหลัง */
+    }
+
+    /* 3. [หน้าจอคอม] ปรับช่องไฟจุดให้ห่างขึ้น 50px เพื่อความคมชัดในแนวนอน [cite: 2026-02-22] */
+    @media (min-width: 1024px) {
+        .background-premium {
+            background-size: 50px 50px; 
+        }
+        
+        .background-premium::before {
+            /* ในคอมลดความสว่างลงอีกนิดเพื่อความสบายตา */
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 65%);
+        }
+    }
+
+    /* 4. เพิ่มแสงไล่ระดับจางๆ ทั่วจอให้ดูมีมิติ [cite: 2026-02-22] */
+    .background-premium::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.01) 0%, transparent 40%);
+        pointer-events: none;
+    }
+</style>
+
+
+
+
+
+
+
+
+
+
+
+<script>
+    (function initCNYSlow() {
+        // เช็คสัญญาณจากหลังบ้าน [cite: 2026-02-21]
+        if (localStorage.getItem('active_particle') !== 'cny') return;
+
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['🧧', '🏮', '🍊', '✨', '🪙', '🧧'];
+        const count = 18; // จำนวนชิ้นกำลังสวย ไม่บังเนื้อหาหน้าเว็บ
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            const size = Math.random() * 12 + 18; // ขนาด 18px - 30px
+            const left = Math.random() * 100;
+            
+            // ความช้าจัดๆ: 14 - 22 วินาทีต่อรอบ
+            const duration = Math.random() * 8 + 14; 
+            const delay = Math.random() * -20;
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.3));
+                will-change: transform;
+                animation: cnySuperSlow ${duration}s linear infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation สำหรับตุจีน: ตกช้า + หมุนแบบนุ่มนวล */
+    @keyframes cnySuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        15% { opacity: 0.9; }
+        50% { 
+            /* ส่ายซ้ายขวาแบบเบาๆ เหมือนใบไม้ร่วง */
+            transform: translateY(50vh) rotate(180deg) translateX(-30px); 
+        }
+        85% { opacity: 0.9; }
+        100% { 
+            transform: translateY(110vh) rotate(360deg) translateX(20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+
+<script>
+    (function initHalloweenSlow() {
+        // เช็คสัญญาณจากหลังบ้าน [cite: 2026-02-21]
+        if (localStorage.getItem('active_particle') !== 'halloween') return;
+
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['🎃', '👻', '🦇', '💀', '🕸️', '👻'];
+        const count = 15; // จำนวนชิ้นน้อยๆ แต่เน้นอารมณ์หลอนๆ
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            const size = Math.random() * 15 + 20; // ขนาด 20px - 35px ใหญ่หน่อยจะได้เห็นชัดๆ
+            const left = Math.random() * 100;
+            
+            // ความช้าแบบวิญญาณลอย: 18 - 28 วินาทีต่อรอบ (ช้าที่สุดในบรรดา 3 ฤดู)
+            const duration = Math.random() * 10 + 18; 
+            const delay = Math.random() * -25;
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 10px rgba(255, 120, 0, 0.4));
+                will-change: transform;
+                animation: halloweenSuperSlow ${duration}s ease-in-out infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            // ถ้าเป็นผี 👻 ให้จางลงนิดนึงเพื่อให้ดูเหมือนวิญญาณ
+            if (p.innerText === '👻') p.style.opacity = "0.6";
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation สำหรับฮาโลวีน: เน้นความพลิ้วไหวแบบไม่สม่ำเสมอ */
+    @keyframes halloweenSuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        10% { opacity: 0.8; }
+        33% { transform: translateY(35vh) rotate(-20deg) translateX(50px); }
+        66% { transform: translateY(70vh) rotate(20deg) translateX(-50px); }
+        90% { opacity: 0.8; }
+        100% { 
+            transform: translateY(110vh) rotate(0deg) translateX(20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+
+<script>
+    (function initXmasSlow() {
+        // เช็คว่าหลังบ้านเปิด Xmas ไว้หรือไม่
+        if (localStorage.getItem('active_particle') !== 'xmas') return;
+
+        // ดึง wrapper มาใช้ (ถ้าไม่มีให้สร้างใหม่)
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['❄️', '☃️', '🎄', '🎁', '🦌', '✨', '❄️'];
+        const count = 25; // จำนวนชิ้นกำลังดี ไม่รกตา
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            // สุ่มขนาดให้มีมิติ ใกล้/ไกล
+            const size = Math.random() * 15 + 15; 
+            const left = Math.random() * 100;
+            
+            // ปรับความช้า: 15 - 25 วินาทีต่อการตก 1 รอบ (ช้ากว่าเดิม 2 เท่า)
+            const duration = Math.random() * 10 + 15; 
+            const delay = Math.random() * -20; // ให้เริ่มตกทันทีแบบกระจายตัว
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
+                will-change: transform;
+                animation: xmasSuperSlow ${duration}s linear infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            // ถ้าเป็นเกล็ดหิมะ ให้จางลงอีกนิดเพื่อให้ดูเนียน
+            if (p.innerText === '❄️') p.style.opacity = "0.5";
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation พิเศษ: ตกช้ามาก + ส่ายเป็นคลื่นนุ่มๆ */
+    @keyframes xmasSuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        10% { opacity: 0.8; }
+        50% { 
+            /* ส่ายไปทางขวา 40px ตอนกลางทาง */
+            transform: translateY(55vh) rotate(180deg) translateX(40px); 
+        }
+        90% { opacity: 0.8; }
+        100% { 
+            /* จบที่ระยะ 110vh พร้อมส่ายกลับ */
+            transform: translateY(110vh) rotate(360deg) translateX(-20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+
+
+
+
+
+
+</body>
+</html>

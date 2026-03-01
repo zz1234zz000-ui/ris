@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>General Settings | RIS STORE</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --main-red: #ff0000;
+            --bg-black: #000000;
+            --border-red: rgba(255, 0, 0, 0.5);
+            --radius: 20px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+
+        body { 
+            background: var(--bg-black); 
+            color: white; 
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .admin-container {
+            width: 100%;
+            max-width: 480px;
+            margin-top: 50px;
+        }
+
+        /* Header Style */
+        .back-home-btn {
+            position: fixed; top: 20px; left: 20px;
+            background: transparent; border: 1px solid var(--border-red);
+            padding: 8px 18px; border-radius: 12px;
+            color: white; text-decoration: none; font-size: 0.85rem;
+        }
+
+        .admin-header {
+            background: var(--bg-black);
+            border: 1.5px solid var(--border-red);
+            border-radius: var(--radius);
+            padding: 15px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .header-title { font-size: 1.1rem; font-weight: 500; }
+        .icon-btn {
+            background: var(--main-red); border: none; color: white;
+            width: 38px; height: 38px; border-radius: 10px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* Form Card */
+        .settings-card {
+            background: var(--bg-black);
+            border: 1.5px solid var(--border-red);
+            border-radius: var(--radius);
+            padding: 30px 20px;
+        }
+
+        .form-title { text-align: center; font-size: 1.4rem; margin-bottom: 25px; font-weight: 500; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 0.9rem; color: #fff; margin-bottom: 8px; }
+        
+        .input-group input, .input-group textarea {
+            width: 100%;
+            background: #080808;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 12px;
+            color: #fff;
+            outline: none;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: var(--main-red);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.1);
+        }
+
+        .save-btn {
+            width: 100%;
+            background: var(--main-red);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .save-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        /* SweetAlert Custom */
+        .swal2-popup { border: 1.5px solid var(--main-red) !important; border-radius: 20px !important; }
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <a href="admin.html" class="back-home-btn">กลับหน้าจัดการ</a>
+
+        <div class="admin-header">
+            <div class="icon-btn"><i class="fa-solid fa-sliders"></i></div>
+            <h1 class="header-title">ตั้งค่าทั่วไป</h1>
+            <button class="icon-btn" style="background:transparent; border:1px solid #333;" onclick="history.back()">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+        </div>
+
+        <div class="settings-card">
+            <h2 class="form-title">ข้อมูลเว็บไซต์</h2>
+            
+            <div class="input-group">
+                <label>ชื่อเว็บไซต์ (Site Name) *</label>
+                <input type="text" id="site-name" placeholder="ระบุชื่อเว็บของคุณ">
+            </div>
+
+            <div class="input-group">
+                <label>คำอธิบายเว็บไซต์ (Description) *</label>
+                <textarea id="site-desc" rows="3" placeholder="ระบุรายละเอียดสั้นๆ"></textarea>
+            </div>
+
+            <div class="input-group">
+                <label>เบอร์โทรศัพท์ติดต่อ *</label>
+                <input type="text" id="site-phone" placeholder="0xx-xxx-xxxx">
+            </div>
+
+            <div class="input-group">
+                <label>ลิงก์ Discord / ติดต่อ *</label>
+                <input type="text" id="site-contact" placeholder="https://discord.gg/...">
+            </div>
+
+            <button class="save-btn" onclick="saveSettings()">บันทึกข้อมูลทั่วไป</button>
+        </div>
+    </div>
+
+    <script>
+        // โหลดข้อมูลที่เคยบันทึกไว้
+        window.onload = () => {
+            document.getElementById('site-name').value = localStorage.getItem('site-name') || 'RIS STORE';
+            document.getElementById('site-desc').value = localStorage.getItem('site-desc') || '';
+            document.getElementById('site-phone').value = localStorage.getItem('site-phone') || '';
+            document.getElementById('site-contact').value = localStorage.getItem('site-contact') || '';
+            
+            // ดึงสีหลักมาใช้กับ UI หน้าตั้งค่าด้วย
+            const savedColor = localStorage.getItem('main-color');
+            if(savedColor) {
+                document.documentElement.style.setProperty('--main-red', savedColor);
+            }
+        };
+
+        function saveSettings() {
+            // บันทึกค่าลง LocalStorage
+            localStorage.setItem('site-name', document.getElementById('site-name').value);
+            localStorage.setItem('site-desc', document.getElementById('site-desc').value);
+            localStorage.setItem('site-phone', document.getElementById('site-phone').value);
+            localStorage.setItem('site-contact', document.getElementById('site-contact').value);
+
+            // Pop-up บันทึกสำเร็จ (SweetAlert)
+            let timerInterval;
+            Swal.fire({
+                title: 'บันทึกข้อมูลสำเร็จ!',
+                html: 'กำลังกลับไปหน้าจัดการใน <b></b> วินาที',
+                timer: 1500,
+                timerProgressBar: true,
+                background: '#000',
+                color: '#fff',
+                icon: 'success',
+                showConfirmButton: false,
+                willOpen: () => {
+                    const b = Swal.getHtmlContainer().querySelector('b');
+                    timerInterval = setInterval(() => {
+                        b.textContent = (Swal.getTimerLeft() / 1000).toFixed(1);
+                    }, 100);
+                },
+                willClose: () => { clearInterval(timerInterval); }
+            }).then(() => {
+                location.href = 'admin.html'; // เมื่อเสร็จให้กลับไปหน้า Admin
+            });
+        }
+   // ฟังก์ชันสำหรับดึงค่าธีมมาแสดงผล
+    function applyGlobalTheme() {
+        // 1. ดึงค่าจากความจำ (ถ้าไม่มีให้ใช้ค่าเริ่มต้น)
+        const mainColor = localStorage.getItem('main-color') || '#ff0000';
+        const fontColor = localStorage.getItem('font-color') || '#ffffff';
+        const uiColor = localStorage.getItem('ui-color') || '#000000';
+        const siteMode = localStorage.getItem('site-mode') || 'dark';
+        const bgUrl = localStorage.getItem('site-bg');
+        const logoUrl = localStorage.getItem('site-logo');
+
+        // 2. ฟังก์ชันแปลง Hex เป็น RGBA สำหรับสีเส้นขอบ
+        const r = parseInt(mainColor.slice(1, 3), 16);
+        const g = parseInt(mainColor.slice(3, 5), 16);
+        const b = parseInt(mainColor.slice(5, 7), 16);
+        const borderColor = `rgba(${r}, ${g}, ${b}, 0.5)`;
+
+        // 3. ส่งค่าไปยัง CSS Variables ในหน้านั้นๆ
+        document.documentElement.setAttribute('data-theme', siteMode);
+        document.documentElement.style.setProperty('--main-red', mainColor);
+        document.documentElement.style.setProperty('--text-color', fontColor);
+        document.documentElement.style.setProperty('--bg-black', uiColor);
+        document.documentElement.style.setProperty('--card-bg', uiColor);
+        document.documentElement.style.setProperty('--border-red', borderColor);
+
+        // 4. เปลี่ยนพื้นหลังของ Body (ถ้ามีลิ้งก์ภาพ)
+        if (bgUrl) {
+            document.body.style.backgroundImage = `url('${bgUrl}')`;
+            document.body.style.backgroundSize = 'cover';
+            document.body.style.backgroundAttachment = 'fixed';
+        }
+
+        // 5. เปลี่ยน Logo (ถ้าในหน้านั้นมีแท็ก id="site-logo")
+        const logoImg = document.getElementById('site-logo');
+        if (logoImg && logoUrl) {
+            logoImg.src = logoUrl;
+        }
+    }
+
+    // สั่งให้ทำงานทันทีที่เปิดหน้าเว็บ
+    document.addEventListener('DOMContentLoaded', applyGlobalTheme);
+</script>
+       
+    </script>
+
+</body>
+</html>

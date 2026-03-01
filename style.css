@@ -1,0 +1,273 @@
+:root {
+    --main-rgb: 255, 0, 0; 
+    --bg-dark: #050505;
+    --glass: rgba(var(--main-rgb), 0.15);
+    --glass-border: rgba(var(--main-rgb), 0.3);
+    --radius-lg: 20px;
+    --radius-md: 12px;
+}
+
+/* Base Style */
+* { 
+    margin: 0; padding: 0; box-sizing: border-box; 
+    font-family: 'Kanit', sans-serif; 
+}
+
+body { 
+    background: var(--bg-dark); 
+    color: white; 
+    overflow-x: hidden;
+}
+
+/* Navbar Floating */
+.navbar {
+    position: fixed; top: 20px; left: 50%;
+    transform: translateX(-50%); width: 92%; max-width: 1400px;
+    background: rgba(10, 10, 10, 0.8); backdrop-filter: blur(15px);
+    border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+    padding: 12px 25px; z-index: 1000;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.nav-container { display: flex; justify-content: space-between; align-items: center; }
+.logo-group { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.logo-group img { height: 40px; }
+.brand-name { font-size: 1.4rem; font-weight: 600; }
+
+/* Desktop Menu */
+.nav-desktop { display: flex; align-items: center; gap: 15px; }
+.nav-link {
+    color: rgba(255, 255, 255, 0.8); text-decoration: none;
+    font-size: 0.95rem; padding: 8px 12px; transition: 0.3s;
+    display: flex; align-items: center; gap: 6px;
+}
+.nav-link:hover { color: rgb(var(--main-rgb)); }
+
+.user-dropdown-wrapper { position: relative; }
+.user-pill {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    padding: 8px 18px; border-radius: var(--radius-md); cursor: pointer;
+    display: flex; align-items: center; gap: 10px; transition: 0.3s;
+}
+
+/* Dropdown Content */
+.desktop-dropdown {
+    position: absolute; top: calc(100% + 15px); right: 0;
+    width: 240px; background: rgba(15, 15, 15, 0.98);
+    border: 1px solid var(--glass-border); border-radius: var(--radius-md);
+    padding: 10px 0; display: none; backdrop-filter: blur(10px);
+}
+.desktop-dropdown.show { display: block; animation: slideDown 0.2s ease; }
+
+.dropdown-item {
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+    color: #eee; text-decoration: none; font-size: 0.9rem; transition: 0.2s;
+}
+.dropdown-item:hover { background: var(--glass); color: rgb(var(--main-rgb)); }
+.dropdown-label { padding: 8px 20px; font-size: 0.75rem; color: #666; }
+.divider { height: 1px; background: rgba(255,255,255,0.05); margin: 6px 0; }
+.sign-out { color: #ff4d4d !important; }
+
+/* Mobile Sidebar */
+.mobile-toggle {
+    display: none; background: rgb(var(--main-rgb)); color: white;
+    border: none; width: 45px; height: 45px; border-radius: 12px; cursor: pointer;
+}
+
+.menu-wrapper { position: fixed; top: 0; left: 0; width: 100%; height: 100%; visibility: hidden; z-index: 2000; }
+.menu-overlay { position: absolute; width: 100%; height: 100%; background: rgba(0,0,0,0.7); opacity: 0; transition: 0.3s; }
+
+.menu-content {
+    position: absolute; right: -85%; top: 15px; bottom: 15px;
+    width: 80%; max-width: 320px; background: #0d0d0d;
+    border: 1px solid var(--glass-border); border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    padding: 25px; transition: 0.4s cubic-bezier(0.17, 0.67, 0.83, 0.67); overflow-y: auto;
+}
+.menu-wrapper.active { visibility: visible; }
+.menu-wrapper.active .menu-overlay { opacity: 1; }
+.menu-wrapper.active .menu-content { right: 0; }
+
+/* Mobile Menu Elements */
+.mobile-menu-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; }
+.m-title { font-weight:600; font-size:1.2rem; color:rgb(var(--main-rgb)); }
+.m-close-btn { background:rgb(var(--main-rgb)); border:none; color:white; width:35px; height:35px; border-radius:10px; }
+
+.user-card-m {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md); padding: 15px; display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+}
+.avatar { font-size:2.5rem; }
+.u-name { font-size:0.9rem; font-weight:500; }
+.u-points { font-size:0.75rem; opacity:0.6; }
+
+.m-list-section { margin-bottom: 20px; }
+.m-list-item {
+    text-decoration:none; color:white; display:flex; align-items:center; gap:10px; 
+    padding:12px; background:rgba(255,255,255,0.03); border-radius:10px; margin-bottom:8px; font-size:0.85rem;
+}
+
+.grid-menu-m { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid-box-m {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md); padding: 20px 5px; text-align: center;
+    text-decoration: none; color: white; font-size: 0.85rem;
+}
+.grid-box-m i { font-size: 1.5rem; display: block; margin-bottom: 8px; }
+
+/* Animations & Responsive */
+@keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 1024px) {
+    .nav-desktop { display: none !important; }
+    .mobile-toggle { display: flex; align-items: center; justify-content: center; }
+}
+:root {
+    /* ค่าเริ่มต้น ถ้ายังไม่ได้เซฟธีม */
+    --main-red: #ff0000;
+    --text-color: #ffffff;
+    --bg-black: #000000;
+    --border-red: rgba(255, 0, 0, 0.5);
+}
+
+body {
+    background-color: var(--bg-black) !important;
+    color: var(--text-color) !important;
+}
+
+/* ตรงไหนที่เป็นเส้นขอบ ให้ใช้ตัวแปรนี้ให้หมด */
+.card, .navbar, .footer, .btn-outline {
+    border: 1px solid var(--border-red) !important;
+}
+
+/* ตรงไหนที่เป็นปุ่ม หรือพื้นหลังสีหลัก */
+.btn-primary, .badge, .active-tab {
+    background-color: var(--main-red) !important;
+}
+/* ส่วนของพื้นหลังเมนู (ตอนเปิดออกมา) */
+.menu-panel, .sidebar, .nav-content, .mobile-menu {
+    background-color: var(--bg-black) !important; /* เชื่อมกับสี UI (สีที่ 3) */
+    border-left: 2px solid var(--border-red) !important; /* เส้นขอบข้างเมนูเปลี่ยนตามสีหลัก */
+    color: var(--text-color) !important;
+}
+
+/* ส่วนของปุ่มเมนู หรือ กรอบรายการเมนู */
+.menu-item, .nav-link {
+    background-color: transparent; 
+    border-bottom: 1px solid var(--border-red); /* เส้นคั่นเมนูให้เปลี่ยนสีตาม */
+}
+
+/* เมื่อเอาเมาส์ไปชี้เมนู */
+.menu-item:hover {
+    background-color: var(--main-red) !important; /* พื้นหลังตอนชี้เปลี่ยนตามสีหลัก */
+    color: #ffffff !important;
+}
+
+
+
+
+
+
+
+
+/* บังคับให้ปุ่มโชว์ 100% */
+.nav-link.logout-special {
+    display: inline-flex !important; /* บังคับโชว์แนวขนาน */
+    align-items: center !important;
+    gap: 8px !important;
+    color: var(--main-red) !important; /* ใช้สีแดงของระบบ */
+    font-weight: 500 !important;
+    text-decoration: none !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    padding: 0 15px !important;
+    cursor: pointer !important;
+}
+
+/* เอฟเฟกต์ตอน Hover */
+.nav-link.logout-special:hover {
+    filter: brightness(1.2);
+    transform: translateY(-2px);
+}
+
+/* ปรับไอคอนประตูให้เด่น */
+.nav-link.logout-special i {
+    font-size: 1.1rem !important;
+}
+
+
+:root { --main-theme: #ff0000; }
+
+/* ดีไซน์เมนูใน Sidebar แบบโปร่งใส */
+.glass-sidebar-item {
+    background: rgba(255, 255, 255, 0.03) !important;
+    backdrop-filter: blur(5px);
+    border: 1px solid var(--main-theme) !important; /* เส้นขอบบาง 1px */
+    border-radius: 12px;
+    padding: 15px;
+    margin: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.glass-sidebar-item:hover {
+    background: var(--main-theme) !important;
+    box-shadow: 0 0 15px var(--main-theme);
+}
+
+.item-content { display: flex; align-items: center; gap: 15px; }
+
+.door-icon { 
+    font-size: 1.8rem; 
+    color: var(--main-theme); 
+    transition: 0.3s;
+}
+
+.glass-sidebar-item:hover .door-icon { color: white; }
+
+.sub-label { color: rgba(255,255,255,0.4); font-size: 0.65rem; display: block; }
+.main-label { color: #fff; margin: 0; font-size: 1rem; font-weight: 500; }
+
+/* Pop-up สีขาว (บังคับ) */
+.swal-white-ui {
+    background: #ffffff !important;
+    border: 1px solid var(--main-theme) !important;
+    border-radius: 15px !important;
+}
+.swal-title-dark { color: #111 !important; font-family: 'Kanit', sans-serif !important; }
+
+
+
+<style>
+    /* จัดกลุ่มเมนู */
+    .db-group { margin: 10px; font-family: 'Kanit', sans-serif; }
+
+    /* หัวข้อหลัก */
+    .db-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 15px; background: #1a1a1a; border-radius: 12px;
+        color: #fff; cursor: pointer; transition: 0.3s;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .db-header:hover { background: #252525; border-color: #ff0000; }
+    
+    .db-title-set { display: flex; align-items: center; gap: 12px; }
+    .db-title-set i { color: #ff0000; font-size: 1.2rem; }
+
+    /* รายการย่อย (ซ่อนไว้ก่อน) */
+    .db-items-list {
+        display: none; padding-left: 20px; margin-top: 5px;
+        border-left: 1px solid #333; margin-left: 22px;
+    }
+
+    /* สไตล์ปุ่มย่อย */
+    .db-sub-item {
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px; color: #888; text-decoration: none;
+        font-size: 0.95rem; transition: 0.3s; border-radius: 8px;
+    }
+    .db-sub-item:hover { color: #fff; background: rgba(255, 0, 0, 0.05); padding-left: 18px; }
+    .db-sub-item i { font-size: 1rem; width: 20px; }
+
+    /* หมุนลูกศร */
+    .db-rotate { transform: rotate(180deg); color: #ff0000; }
+</style>

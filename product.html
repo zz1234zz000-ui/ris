@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายละเอียดสินค้า - Order System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://site-assets.fontawesome.com/releases/v6.5.0/css/all.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --main-color: #7066e0; 
+            --font-color: #ffffff;
+            --ui-card-bg: #161618;
+            --bg-dark: #0d0d0f;
+            --success-green: #A5DC86;
+            --error-red: #ff4757;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--font-color);
+            margin: 0; padding-bottom: 50px;
+            overflow-x: hidden;
+        }
+
+        /* --- Background Premium Dot --- */
+        .background-premium {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1;
+            background-color: #050505;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1.2px, transparent 1.2px);
+            background-repeat: repeat;
+            background-size: 25px 25px;
+        }
+        @media (min-width: 1024px) { .background-premium { background-size: 50px 50px; } }
+
+        /* --- UI Elements --- */
+        .top-nav {
+            position: sticky; top: 0; z-index: 1000; padding: 15px 0;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 30px;
+        }
+        .nav-container { max-width: 1100px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .back-home-btn { display: flex; align-items: center; gap: 10px; background: none; border: none; color: #fff; font-size: 15px; cursor: pointer; text-decoration: none; transition: 0.3s; }
+        .back-home-btn:hover { color: var(--main-color); transform: translateX(-5px); }
+
+        .product-container {
+            background-color: var(--ui-card-bg) !important;
+            border-radius: 20px; padding: 30px; border: 1px solid rgba(255,255,255,0.05);
+            max-width: 1100px; margin: 0 auto;
+        }
+
+        .product-image { border-radius: 15px; width: 100%; border: 1px solid rgba(255,255,255,0.1); aspect-ratio: 1/1; object-fit: cover; }
+        .btn-buy-primary {
+            background: var(--main-color) !important; border: none; color: white; padding: 15px;
+            border-radius: 12px; font-size: 1.2rem; width: 100%; transition: 0.3s;
+        }
+        .btn-buy-primary:hover { filter: brightness(1.2); transform: translateY(-3px); }
+
+        .qty-control { display: flex; align-items: center; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+        .qty-btn { border: none; background: none; color: #fff; width: 45px; height: 45px; }
+        .qty-input { border: none; background: none; color: #fff; text-align: center; width: 100%; outline: none; }
+
+        /* --- STANDARD POP-UP 450px FLAT --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7); display: none; justify-content: center; align-items: center;
+            z-index: 2000; backdrop-filter: blur(5px);
+        }
+        .modal-card-custom {
+            background: #fff; width: 450px; padding: 30px; border-radius: 15px;
+            text-align: center; color: #333; box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            animation: popIn 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        /* มาตรฐาน: ระยะห่างไอคอน 10px */
+        .icon-flat-10px { font-size: 70px; margin-bottom: 10px; }
+        .color-confirm { color: #8395a7; }
+        .color-success { color: var(--success-green); }
+        .color-error { color: var(--error-red); }
+
+        .title-pop { font-size: 24px; font-weight: 600; margin: 0; }
+
+        /* มาตรฐาน: ระยะห่างข้อความไปหาปุ่ม 5px */
+        .desc-pop-5px { font-size: 16px; color: #57606f; margin-top: 5px; margin-bottom: 5px; line-height: 1.4; }
+
+        .btn-group-pop { display: flex; justify-content: center; gap: 10px; margin-top: 5px; }
+        .pop-btn-flat { padding: 10px 30px; border-radius: 8px; border: none; font-family: 'Kanit'; cursor: pointer; font-size: 16px; }
+        .btn-main { background: var(--main-color); color: #fff; }
+        .btn-gray { background: #747d8c; color: #fff; }
+    </style>
+</head>
+<body>
+
+<div class="background-premium"></div>
+
+<nav class="top-nav">
+    <div class="nav-container">
+        <a href="home.html" class="back-home-btn"><i class="fa-solid fa-arrow-left"></i> กลับไปหน้าหลัก</a>
+        <div id="user-display" style="font-size: 13px; color: var(--main-color);">USER: GUEST</div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="product-container shadow-lg">
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <img id="p-img" src="" class="product-image">
+            </div>
+            <div class="col-lg-6">
+                <h2 class="fw-bold mb-3" id="p-name">กำลังโหลด...</h2>
+                <p id="p-desc" style="color: #aaa; font-size: 0.9rem;">ไม่มีรายละเอียดข้อมูล</p>
+                <div class="p-4 rounded-3 mt-4" style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05);">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>ราคา: <h4 class="d-inline" id="p-price" style="color: var(--main-color)">0</h4> ฿</span>
+                        <span class="text-success" id="p-stock">พร้อมส่ง (0)</span>
+                    </div>
+                    <div class="qty-control mb-3">
+                        <button class="qty-btn" onclick="changeQty(-1)"><i class="fa-solid fa-minus"></i></button>
+                        <input type="number" id="qty-input" class="qty-input" value="1" readonly>
+                        <button class="qty-btn" onclick="changeQty(1)"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+                    <button class="btn-buy-primary" onclick="askConfirm()">สั่งซื้อสินค้า</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="popConfirm">
+    <div class="modal-card-custom">
+        <div class="icon-flat-10px color-confirm"><i class="fa-solid fa-circle-question"></i></div>
+        <h2 class="title-pop">ยืนยันการซื้อ</h2>
+        <p class="desc-pop-5px">คุณต้องการสั่งซื้อ <b id="m-name"></b><br>จำนวน <span id="m-qty">1</span> ชิ้น ใช่หรือไม่?</p>
+        <div class="btn-group-pop">
+            <button class="pop-btn-flat btn-main" onclick="executeOrder()">ตกลง</button>
+            <button class="pop-btn-flat btn-gray" onclick="closePop('popConfirm')">ยกเลิก</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="popSuccess">
+    <div class="modal-card-custom">
+        <div class="icon-flat-10px color-success"><i class="fa-solid fa-circle-check"></i></div>
+        <h2 class="title-pop">สำเร็จ</h2>
+        <p class="desc-pop-5px">ระบบดำเนินการเรียบร้อยแล้ว</p>
+        <div class="btn-group-pop">
+            <button class="pop-btn-flat btn-main" onclick="location.href='record.html'">ดูประวัติ</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="popError">
+    <div class="modal-card-custom">
+        <div class="icon-flat-10px color-error"><i class="fa-solid fa-circle-xmark"></i></div>
+        <h2 class="title-pop">ผิดพลาด</h2>
+        <p class="desc-pop-5px">ขออภัย สินค้าในสต็อกไม่เพียงพอ</p>
+        <div class="btn-group-pop">
+            <button class="pop-btn-flat btn-gray" onclick="location.reload()">ลองใหม่</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentItem = null;
+
+    function init() {
+        const mainColor = localStorage.getItem('main-color') || '#7066e0';
+        document.documentElement.style.setProperty('--main-color', mainColor);
+
+        const user = JSON.parse(localStorage.getItem('current-user'));
+        if(user) document.getElementById('user-display').innerText = `USER: ${user.username.toUpperCase()}`;
+
+        const name = new URLSearchParams(window.location.search).get('name');
+        const allItems = JSON.parse(localStorage.getItem('site_items')) || [];
+        currentItem = allItems.find(i => i.name === name);
+
+        if(!currentItem) return window.location.href = 'home.html';
+
+        document.getElementById('p-name').innerText = currentItem.name;
+        document.getElementById('p-img').src = currentItem.img;
+        document.getElementById('p-price').innerText = parseFloat(currentItem.price).toLocaleString();
+        document.getElementById('p-desc').innerText = currentItem.description || 'ไม่มีข้อมูลรายละเอียด';
+        document.getElementById('p-stock').innerText = `พร้อมส่ง (${currentItem.stock.length} ชิ้น)`;
+    }
+
+    function changeQty(val) {
+        let input = document.getElementById('qty-input');
+        let next = parseInt(input.value) + val;
+        if(next >= 1 && next <= currentItem.stock.length) input.value = next;
+    }
+
+    function askConfirm() {
+        const qty = document.getElementById('qty-input').value;
+        if(currentItem.stock.length < qty) {
+            document.getElementById('popError').style.display = 'flex';
+            return;
+        }
+        document.getElementById('m-name').innerText = currentItem.name;
+        document.getElementById('m-qty').innerText = qty;
+        document.getElementById('popConfirm').style.display = 'flex';
+    }
+
+    function closePop(id) { document.getElementById(id).style.display = 'none'; }
+
+    function executeOrder() {
+        const qty = parseInt(document.getElementById('qty-input').value);
+        let allItems = JSON.parse(localStorage.getItem('site_items')) || [];
+        let idx = allItems.findIndex(i => i.name === currentItem.name);
+
+        if(idx === -1 || allItems[idx].stock.length < qty) {
+            closePop('popConfirm');
+            setTimeout(() => { document.getElementById('popError').style.display = 'flex'; }, 200);
+            return;
+        }
+
+        // 1. ตัดสต็อกสินค้า
+        let delivered = allItems[idx].stock.splice(0, qty);
+        localStorage.setItem('site_items', JSON.stringify(allItems));
+
+        // 2. เตรียมข้อมูลการสั่งซื้อ
+        let user = JSON.parse(localStorage.getItem('current-user')) || {username:'GUEST', history:[]};
+        const orderData = {
+            id: Math.floor(Math.random() * 900000) + 100000,
+            productName: currentItem.name,
+            itemImg: currentItem.img, // เพิ่มรูปภาพเพื่อให้สายพานดึงไปใช้ได้
+            price: currentItem.price * qty,
+            stock: delivered.join(" | "),
+            date: new Date().toLocaleString('th-TH'),
+            username: user.username
+        };
+
+        // 3. บันทึกเข้า User History (สำหรับหน้า record.html)
+        if(!user.history) user.history = [];
+        user.history.unshift(orderData);
+        localStorage.setItem('current-user', JSON.stringify(user));
+
+        // --- จุดเชื่อมต่อสำคัญ: บันทึกเข้า Site History (สำหรับสายพานหน้าหลัก) ---
+        let siteHistory = JSON.parse(localStorage.getItem('site_history')) || [];
+        siteHistory.unshift(orderData);
+        localStorage.setItem('site_history', JSON.stringify(siteHistory));
+
+        // 4. แสดง Pop-up สำเร็จ
+        closePop('popConfirm');
+        setTimeout(() => { document.getElementById('popSuccess').style.display = 'flex'; }, 200);
+    }
+
+    window.onload = init;
+</script>
+
+<script>
+    (function initCNYSlow() {
+        // เช็คสัญญาณจากหลังบ้าน [cite: 2026-02-21]
+        if (localStorage.getItem('active_particle') !== 'cny') return;
+
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['🧧', '🏮', '🍊', '✨', '🪙', '🧧'];
+        const count = 18; // จำนวนชิ้นกำลังสวย ไม่บังเนื้อหาหน้าเว็บ
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            const size = Math.random() * 12 + 18; // ขนาด 18px - 30px
+            const left = Math.random() * 100;
+            
+            // ความช้าจัดๆ: 14 - 22 วินาทีต่อรอบ
+            const duration = Math.random() * 8 + 14; 
+            const delay = Math.random() * -20;
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.3));
+                will-change: transform;
+                animation: cnySuperSlow ${duration}s linear infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation สำหรับตุจีน: ตกช้า + หมุนแบบนุ่มนวล */
+    @keyframes cnySuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        15% { opacity: 0.9; }
+        50% { 
+            /* ส่ายซ้ายขวาแบบเบาๆ เหมือนใบไม้ร่วง */
+            transform: translateY(50vh) rotate(180deg) translateX(-30px); 
+        }
+        85% { opacity: 0.9; }
+        100% { 
+            transform: translateY(110vh) rotate(360deg) translateX(20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+
+<script>
+    (function initHalloweenSlow() {
+        // เช็คสัญญาณจากหลังบ้าน [cite: 2026-02-21]
+        if (localStorage.getItem('active_particle') !== 'halloween') return;
+
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['🎃', '👻', '🦇', '💀', '🕸️', '👻'];
+        const count = 15; // จำนวนชิ้นน้อยๆ แต่เน้นอารมณ์หลอนๆ
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            const size = Math.random() * 15 + 20; // ขนาด 20px - 35px ใหญ่หน่อยจะได้เห็นชัดๆ
+            const left = Math.random() * 100;
+            
+            // ความช้าแบบวิญญาณลอย: 18 - 28 วินาทีต่อรอบ (ช้าที่สุดในบรรดา 3 ฤดู)
+            const duration = Math.random() * 10 + 18; 
+            const delay = Math.random() * -25;
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 10px rgba(255, 120, 0, 0.4));
+                will-change: transform;
+                animation: halloweenSuperSlow ${duration}s ease-in-out infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            // ถ้าเป็นผี 👻 ให้จางลงนิดนึงเพื่อให้ดูเหมือนวิญญาณ
+            if (p.innerText === '👻') p.style.opacity = "0.6";
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation สำหรับฮาโลวีน: เน้นความพลิ้วไหวแบบไม่สม่ำเสมอ */
+    @keyframes halloweenSuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        10% { opacity: 0.8; }
+        33% { transform: translateY(35vh) rotate(-20deg) translateX(50px); }
+        66% { transform: translateY(70vh) rotate(20deg) translateX(-50px); }
+        90% { opacity: 0.8; }
+        100% { 
+            transform: translateY(110vh) rotate(0deg) translateX(20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+
+<script>
+    (function initXmasSlow() {
+        // เช็คว่าหลังบ้านเปิด Xmas ไว้หรือไม่
+        if (localStorage.getItem('active_particle') !== 'xmas') return;
+
+        // ดึง wrapper มาใช้ (ถ้าไม่มีให้สร้างใหม่)
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['❄️', '☃️', '🎄', '🎁', '🦌', '✨', '❄️'];
+        const count = 25; // จำนวนชิ้นกำลังดี ไม่รกตา
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            // สุ่มขนาดให้มีมิติ ใกล้/ไกล
+            const size = Math.random() * 15 + 15; 
+            const left = Math.random() * 100;
+            
+            // ปรับความช้า: 15 - 25 วินาทีต่อการตก 1 รอบ (ช้ากว่าเดิม 2 เท่า)
+            const duration = Math.random() * 10 + 15; 
+            const delay = Math.random() * -20; // ให้เริ่มตกทันทีแบบกระจายตัว
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
+                will-change: transform;
+                animation: xmasSuperSlow ${duration}s linear infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            // ถ้าเป็นเกล็ดหิมะ ให้จางลงอีกนิดเพื่อให้ดูเนียน
+            if (p.innerText === '❄️') p.style.opacity = "0.5";
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation พิเศษ: ตกช้ามาก + ส่ายเป็นคลื่นนุ่มๆ */
+    @keyframes xmasSuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        10% { opacity: 0.8; }
+        50% { 
+            /* ส่ายไปทางขวา 40px ตอนกลางทาง */
+            transform: translateY(55vh) rotate(180deg) translateX(40px); 
+        }
+        90% { opacity: 0.8; }
+        100% { 
+            /* จบที่ระยะ 110vh พร้อมส่ายกลับ */
+            transform: translateY(110vh) rotate(360deg) translateX(-20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+
+
+
+
+
+
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Theme | RIS STORE</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.0/css/all.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --main-red: #ff0000;
+            --bg-black: #000000;
+            --card-bg: #000000;
+            --text-color: #ffffff;
+            --border-red: rgba(255, 0, 0, 0.4);
+            --radius: 24px;
+        }
+
+        body { 
+            background-color: var(--bg-black) !important; 
+            color: var(--text-color); 
+            padding: 20px; display: flex; justify-content: center;
+            min-height: 100vh; overflow-x: hidden;
+        }
+
+        .admin-container { width: 100%; max-width: 520px; margin-top: 10px; }
+
+        .back-link { text-decoration: none; color: var(--text-color); opacity: 0.5; font-size: 13px; margin-bottom: 20px; display: inline-flex; align-items: center; gap: 8px; transition: 0.3s; }
+        .back-link:hover { opacity: 1; color: var(--main-red); }
+
+        .admin-header {
+            background: rgba(255,255,255,0.02); 
+            border: 1px solid var(--border-red);
+            border-radius: var(--radius); padding: 20px; margin-bottom: 25px;
+            display: flex; align-items: center; gap: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .icon-box { width: 50px; height: 50px; background: var(--main-red); border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 22px; box-shadow: 0 5px 15px rgba(255,0,0,0.3); }
+
+        /* ITEM ROW */
+        .theme-item-row {
+            background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 22px; padding: 20px; margin-bottom: 15px;
+            display: flex; flex-direction: column; gap: 12px;
+        }
+
+        .item-label { font-size: 14px; color: var(--main-red); font-weight: 500; display: flex; align-items: center; gap: 10px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* [NEW] LUXURY UPLOAD AREA */
+        .row-upload-area {
+            width: 100%; height: 160px; background: #050505; 
+            border: 2px dashed rgba(255,255,255,0.1); border-radius: 16px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; overflow: hidden; position: relative; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .row-upload-area:hover { border-color: var(--main-red); background: rgba(255,0,0,0.02); }
+        .row-upload-area img { width: 100%; height: 100%; object-fit: contain; position: relative; z-index: 2; }
+        
+        /* สไตล์ตอนยังไม่ใส่รูป */
+        .upload-placeholder { display: flex; flex-direction: column; align-items: center; gap: 10px; transition: 0.3s; }
+        .upload-placeholder i { font-size: 35px; color: var(--main-red); filter: drop-shadow(0 0 8px rgba(255,0,0,0.5)); }
+        .upload-placeholder span { font-size: 13px; font-weight: 300; opacity: 0.7; color: #fff; }
+
+        .p-input {
+            width: 100%; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); 
+            padding: 14px; color: #fff; border-radius: 12px; outline: none; font-size: 13px; transition: 0.3s;
+        }
+        .p-input:focus { border-color: var(--main-red); background: #000; }
+
+        /* COLOR PICKER ROW */
+        .color-flex { display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.3); padding: 10px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+        input[type="color"] { width: 35px; height: 35px; border: none; background: none; cursor: pointer; border-radius: 50%; overflow: hidden; }
+        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; padding: 0; }
+
+        .save-btn { 
+            width: 100%; background: var(--main-red); color: white; border: none; 
+            padding: 20px; border-radius: 18px; font-size: 16px; font-weight: 600; 
+            cursor: pointer; margin-top: 20px; transition: 0.4s;
+            box-shadow: 0 10px 25px -10px var(--main-red);
+        }
+        .save-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 30px -5px var(--main-red); filter: brightness(1.1); }
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <a href="admin.html" class="back-link"><i class="fa-light fa-arrow-left-long"></i> ย้อนกลับหน้าเดิม</a>
+
+        <div class="admin-header">
+            <div class="icon-box"><i class="fa-duotone fa-palette"></i></div>
+            <div>
+                <h1 style="font-size: 1.2rem; margin: 0; font-weight: 600;">Customization</h1>
+                <p style="font-size: 12px; margin: 0; opacity: 0.5;">ปรับแต่งหน้าตาเว็บไซต์ของคุณ</p>
+            </div>
+        </div>
+
+        <div class="theme-item-row">
+            <div class="item-label"><i class="fa-duotone fa-circle-nodes"></i> โลโก้แบรนด์ (Shop Logo)</div>
+            <div class="row-upload-area" onclick="document.getElementById('file-logo').click()">
+                <img id="view-logo" src="" style="display:none;">
+                <div class="upload-placeholder" id="place-logo">
+                    <i class="fa-duotone fa-cloud-arrow-up"></i>
+                    <span>กดเพื่อเลือกรูปภาพจากเครื่อง</span>
+                </div>
+            </div>
+            <input type="text" id="logo-url" class="p-input" placeholder="หรือวาง URL รูปภาพโดยตรงที่นี่..." oninput="syncPreview('logo', this.value)">
+            <input type="file" id="file-logo" hidden accept="image/*" onchange="upFile(this, 'logo')">
+        </div>
+
+        <div class="theme-item-row">
+            <div class="item-label"><i class="fa-duotone fa-mountain-sun"></i> รูปพื้นหลัง (Background)</div>
+            <div class="row-upload-area" onclick="document.getElementById('file-bg').click()">
+                <img id="view-bg" src="" style="display:none;">
+                <div class="upload-placeholder" id="place-bg">
+                    <i class="fa-duotone fa-image"></i>
+                    <span>กดเพื่อเลือกรูปภาพจากเครื่อง</span>
+                </div>
+            </div>
+            <input type="text" id="bg-url" class="p-input" placeholder="หรือวาง URL รูปภาพโดยตรงที่นี่..." oninput="syncPreview('bg', this.value)">
+            <input type="file" id="file-bg" hidden accept="image/*" onchange="upFile(this, 'bg')">
+        </div>
+
+        <div class="theme-item-row">
+            <div class="item-label"><i class="fa-duotone fa-swatchbook"></i> โทนสีเว็บไซต์ (Color Palette)</div>
+            
+            <div style="margin-top:5px;">
+                <label style="font-size:11px; opacity:0.5; margin-left:5px;">สีหลักของระบบ</label>
+                <div class="color-flex">
+                    <input type="color" id="main-color" oninput="live()">
+                    <span style="font-size:13px; font-weight:300;">Primary Color</span>
+                </div>
+            </div>
+
+            <div style="margin-top:5px;">
+                <label style="font-size:11px; opacity:0.5; margin-left:5px;">สีข้อความและฟอนต์</label>
+                <div class="color-flex">
+                    <input type="color" id="font-color" oninput="live()">
+                    <span style="font-size:13px; font-weight:300;">Font Color</span>
+                </div>
+            </div>
+
+            <div style="margin-top:5px;">
+                <label style="font-size:11px; opacity:0.5; margin-left:5px;">สีพื้นหลังหน้าต่าง (Card)</label>
+                <div class="color-flex">
+                    <input type="color" id="ui-color" oninput="live()">
+                    <span style="font-size:13px; font-weight:300;">Card Background</span>
+                </div>
+            </div>
+        </div>
+
+        <button class="save-btn" id="save-all"><i class="fa-solid fa-circle-check"></i> บันทึกการตั้งค่าถาวร</button>
+    </div>
+
+    <script>
+        function upFile(input, type) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const res = e.target.result;
+                    document.getElementById(type + '-url').value = res;
+                    syncPreview(type, res);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function syncPreview(type, url) {
+            const img = document.getElementById('view-' + type);
+            const placeholder = document.getElementById('place-' + type);
+            if(url && url.trim() !== "") {
+                img.src = url; 
+                img.style.display = 'block'; 
+                placeholder.style.display = 'none';
+            } else {
+                img.style.display = 'none'; 
+                placeholder.style.display = 'flex';
+            }
+        }
+
+        function live() {
+            const main = document.getElementById('main-color').value;
+            const font = document.getElementById('font-color').value;
+            const ui = document.getElementById('ui-color').value;
+            document.documentElement.style.setProperty('--main-red', main);
+            document.documentElement.style.setProperty('--text-color', font);
+            document.documentElement.style.setProperty('--bg-black', ui);
+            document.documentElement.style.setProperty('--card-bg', ui);
+        }
+
+        window.onload = () => {
+            const l = localStorage.getItem('site-logo') || '';
+            const b = localStorage.getItem('site-bg') || '';
+            document.getElementById('logo-url').value = l;
+            document.getElementById('bg-url').value = b;
+            syncPreview('logo', l);
+            syncPreview('bg', b);
+            
+            document.getElementById('main-color').value = localStorage.getItem('main-color') || '#ff0000';
+            document.getElementById('font-color').value = localStorage.getItem('font-color') || '#ffffff';
+            document.getElementById('ui-color').value = localStorage.getItem('ui-color') || '#000000';
+            live();
+        };
+
+        document.getElementById('save-all').onclick = () => {
+            localStorage.setItem('main-color', document.getElementById('main-color').value);
+            localStorage.setItem('font-color', document.getElementById('font-color').value);
+            localStorage.setItem('ui-color', document.getElementById('ui-color').value);
+            localStorage.setItem('site-logo', document.getElementById('logo-url').value);
+            localStorage.setItem('site-bg', document.getElementById('bg-url').value);
+
+            Swal.fire({
+                title: 'สำเร็จ!',
+                text: 'บันทึกการตั้งค่าธีมเรียบร้อย',
+                icon: 'success',
+                background: '#0a0a0a',
+                color: '#fff',
+                confirmButtonColor: '#ff0000',
+                timer: 1500
+            }).then(() => location.reload());
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,3033 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="site-title">RIS STORE</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="rex-system-root" style="position: relative; z-index: 9999;">
+    
+    <style>
+        .rex-modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8); display: none;
+            justify-content: center; align-items: center; z-index: 20000;
+            font-family: 'Kanit', sans-serif;
+        }
+        .rex-modal-card {
+            background: #fff; padding: 40px; border-radius: 15px; text-align: center;
+            width: 450px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            animation: rexPopIn 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        @keyframes rexPopIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        
+        .rex-icon-circle {
+            width: 80px; height: 80px; border-radius: 50%; display: flex;
+            justify-content: center; align-items: center; margin: 0 auto 10px;
+            border: 4px solid #c8d6e5; color: #8395a7; font-size: 50px; font-weight: bold;
+        }
+        .rex-success-checkmark { width: 80px; height: 80px; margin: 0 auto 10px; position: relative; }
+        .rex-check-icon { width: 80px; height: 80px; border-radius: 50%; border: 4px solid rgba(165, 220, 134, 0.2); position: relative; }
+        .rex-check-icon::after {
+            content: ''; position: absolute; inset: -4px; border-radius: 50%;
+            border: 4px solid #A5DC86; border-left-color: transparent; border-bottom-color: transparent;
+            animation: rexRotate 0.6s ease-out forwards;
+        }
+        .rex-line { height: 5px; background: #A5DC86; border-radius: 2px; position: absolute; z-index: 10; }
+        .rex-line.tip { width: 25px; left: 14px; top: 46px; transform: rotate(45deg); animation: rexTip 0.75s; }
+        .rex-line.long { width: 47px; right: 8px; top: 38px; transform: rotate(-45deg); animation: rexLong 0.75s; }
+        
+        .rex-modal-card h2 { color: #2f3542; margin: 0 0 5px 0; font-size: 26px; }
+        .rex-modal-card p { color: #57606f; margin-bottom: 25px; font-size: 17px; }
+        .rex-btn-group { display: flex; justify-content: center; gap: 15px; margin-top: 5px; }
+        .rex-btn { padding: 12px 35px; border-radius: 8px; border: none; cursor: pointer; font-family: 'Kanit'; transition: 0.2s; font-size: 17px; }
+        .rex-btn-ok { background: #7066e0; color: #fff; }
+        .rex-btn-exit { background: #747d8c; color: #fff; }
+
+        @keyframes rexRotate { 100% { transform: rotate(315deg); } }
+        @keyframes rexTip { 0% { width: 0; left: 1px; top: 19px; } 100% { width: 25px; left: 14px; top: 46px; } }
+        @keyframes rexLong { 0% { width: 0; right: 46px; top: 54px; } 100% { width: 47px; right: 8px; top: 38px; } }
+    </style>
+
+    <div class="rex-modal-overlay" id="logoutConfirm">
+        <div class="rex-modal-card">
+            <div class="rex-icon-circle">?</div>
+            <h2>ยืนยันการออกจากระบบ</h2>
+            <p>คุณต้องการออกจากระบบใช่หรือไม่?</p>
+            <div class="rex-btn-group">
+                <button class="rex-btn rex-btn-ok" onclick="processRexLogout()">ตกลง</button>
+                <button class="rex-btn rex-btn-exit" onclick="document.getElementById('logoutConfirm').style.display='none'">ยกเลิก</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="rex-modal-overlay" id="logoutSuccess">
+        <div class="rex-modal-card">
+            <div class="rex-success-checkmark">
+                <div class="rex-check-icon"><span class="rex-line tip"></span><span class="rex-line long"></span></div>
+            </div>
+            <h2>สำเร็จ</h2>
+            <p>ออกจากระบบเรียบร้อยแล้ว<br>กำลังพากลับหน้าล็อกอิน...</p>
+        </div>
+    </div>
+
+    <script>
+        (function turboInit() {
+            const savedColor = localStorage.getItem('main-color') || '#ff0000';
+            document.documentElement.style.setProperty('--main-color', savedColor);
+            const style = document.createElement('style');
+            style.innerHTML = `
+                :root { --main-color: ${savedColor}; --ui-color: #000000; --icon-pink: #ff8e8e; --icon-green: #4ade80; --icon-orange: #fbbf24; --icon-blue: #60a5fa; }
+                .navbar, .menu-wrapper, nav:not(#rex-nav), .sidebar, #m-wrapper, .top-nav, .mobile-toggle, .header-main { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+            `;
+            document.head.appendChild(style);
+        })();
+    </script>
+
+    <style>
+        .navbar-mini {
+            position: fixed; top: 15px; left: 50%; transform: translateX(-50%); 
+            width: 92%; max-width: 1200px; height: 60px; 
+            background: var(--ui-color) !important; border: 1px solid var(--main-color) !important;
+            border-radius: 15px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px; box-sizing: border-box; z-index: 10001; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .logo-bounce { height: 48px; animation: navLogoBounce 2s infinite ease-in-out; cursor: pointer; }
+        @keyframes navLogoBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        .nav-tools { display: flex; align-items: center; gap: 25px; color: #fff; }
+        .nav-tools i { cursor: pointer; font-size: 1.3rem; transition: 0.3s; }
+
+        .menu-overlay-rex {
+            position: fixed; top: 0; right: 0; width: 50%; height: 100vh;
+            background: rgba(0, 0, 0, 0.96); backdrop-filter: blur(20px);
+            z-index: 10002; display: none; flex-direction: column; padding: 40px 20px;
+            transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: -15px 0 50px rgba(0,0,0,0.8); overflow-y: auto;
+        }
+        @media (max-width: 768px) { .menu-overlay-rex { width: 65%; } }
+        .menu-overlay-rex.active { display: flex; transform: translateX(0); }
+        .user-card-inner { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 15px; padding: 15px; display: flex; align-items: center; justify-content: space-between; margin: 20px 0; }
+        .acc-accordion { width: 100%; margin-bottom: 20px; }
+        .acc-head { background: var(--main-color); color: #fff; padding: 12px; border-radius: 10px; text-align: center; cursor: pointer; font-weight: 500; font-size: 0.9rem; }
+        .acc-body { max-height: 0; overflow: hidden; transition: 0.3s ease; display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+        .acc-body.active { max-height: 500px; }
+        .acc-link { background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; color: #fff; text-decoration: none; font-size: 0.85rem; text-align: center; }
+        .overlay-grid { display: grid; gap: 12px; width: 100%; }
+        .overlay-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 18px 20px; border-radius: 15px; display: flex; align-items: center; gap: 15px; text-decoration: none; color: #fff; transition: 0.2s; }
+        .overlay-item:hover { border-color: var(--main-color); background: rgba(255,255,255,0.06); }
+        .color-pink { color: var(--icon-pink) !important; }
+        .color-green { color: var(--icon-green) !important; }
+        .color-orange { color: var(--icon-orange) !important; }
+        .color-blue { color: var(--icon-blue) !important; }
+        .site-link-name { color: var(--main-color); font-weight: 700; font-size: 1.1rem; text-decoration: none; }
+
+        @media (min-width: 992px) { .nav-tools { display: none !important; } .desktop-menu-wrapper { display: flex !important; align-items: center; gap: 20px; } }
+        @media (max-width: 991px) { .desktop-menu-wrapper { display: none !important; } }
+        .desktop-nav-links { display: flex; gap: 20px; align-items: center; }
+        .d-link { color: #fff; text-decoration: none; font-size: 0.95rem; font-weight: 500; transition: 0.3s; }
+        .d-link:hover { color: var(--main-color); }
+        .d-tools { display: flex; align-items: center; gap: 18px; color: #fff; margin-left: 10px; }
+        .d-tools i { cursor: pointer; font-size: 1.2rem; transition: 0.2s; }
+        /* ===== Desktop Profile Circle Upgrade ===== */
+@media (min-width: 992px){
+
+#d-user-btn{
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    border:3px solid var(--main-color);
+    overflow:hidden;
+    padding:0;
+}
+
+#d-user-btn::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:url('https://img5.pic.in.th/file/secure-sv1/Screenshot_2569_0128_121108.png') center/cover no-repeat;
+    border-radius:50%;
+}
+
+#d-user-btn{
+    font-size:0 !important;
+    position:relative;
+    cursor:pointer;
+    transition:.3s;
+}
+
+#d-user-btn:hover{
+    transform:scale(1.08);
+}
+}
+      .d-user-dropdown{
+    position:absolute;
+    top:70px;
+    right:0;
+    width:240px;
+    background:#111;
+    border-radius:12px;
+    padding:15px;
+    display:none;
+    flex-direction:column;
+    box-shadow:0 15px 40px rgba(0,0,0,.6);
+    animation: slideDown .25s ease;
+}
+
+
+@keyframes slideDown{
+    from{opacity:0; transform:translateY(-10px);}
+    to{opacity:1; transform:translateY(0);}
+}
+        @keyframes dSlideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .grey-bar { width: 30px; height: 3px; background: #444; border-radius: 10px; margin: -5px auto 12px; }
+        .d-user-info { text-align: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .d-u-name { color: #fff; font-weight: 600; display: block; font-size: 0.9rem; }
+        .d-u-pts { color: var(--main-color); font-size: 0.75rem; }
+        .d-list { display: flex; flex-direction: column; gap: 6px; }
+        .d-item { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; padding: 10px; border-radius: 8px; font-size: 0.8rem; background: rgba(255,255,255,0.02); border: 1px solid transparent; transition: 0.2s; cursor: pointer; }
+        .d-item:hover { border-color: var(--main-color); background: rgba(255,255,255,0.05); }
+        .d-logout { border-color: rgba(255, 0, 0, 0.2) !important; color: #ff4d4d !important; }
+    </style>
+
+    <nav class="navbar-mini" id="rex-nav">
+        <img src="https://img5.pic.in.th/file/secure-sv1/-503_20260217145642.png" class="logo-bounce" onclick="location.href='home.html'">
+        <div class="nav-tools"><i class="fa-light fa-magnifying-glass"></i><i class="fa-light fa-bars-staggered" onclick="toggleFullMenu(true)"></i></div>
+    </nav>
+
+    <div class="menu-overlay-rex" id="rex-overlay">
+        <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+            <a href="setting.html" class="site-link-name" id="rex-site-name">RIS STORE</a>
+            <i class="fa-light fa-xmark" onclick="toggleFullMenu(false)" style="color:#fff; font-size:1.8rem; cursor:pointer;"></i>
+        </div>
+        <div id="rex-user-section"></div>
+        <div class="overlay-grid" id="rex-main-grid"></div>
+    </div>
+
+    <script>
+        (function rexTurboEngine() {
+            // [A] ฟังก์ชัน Render เมนูมือถือ
+            const renderMenu = () => {
+                const user = JSON.parse(localStorage.getItem('current-user'));
+                const grid = document.getElementById('rex-main-grid');
+                const userSection = document.getElementById('rex-user-section');
+                if (user) {
+                    userSection.innerHTML = `
+                        <div class="user-card-inner">
+                            <div style="display:flex; align-items:center; gap:10px;"><i class="fa-light fa-circle-user" style="font-size:32px; color:#fff;"></i>
+                                <div><span style="font-weight:600; font-size:1rem; color:#fff; display:block;">${user.username.toUpperCase()}</span><span style="color:var(--main-color); font-size:0.75rem;">POINT: ${(user.points || 0).toLocaleString()}</span></div>
+                            </div>
+                            <i class="fa-light fa-door-open" onclick="rexLogout()" style="color:var(--main-color); font-size:1.3rem; cursor:pointer;"></i>
+                        </div>
+                        <div class="acc-accordion">
+                            <div class="acc-head" onclick="document.getElementById('rex-acc-body').classList.toggle('active')">จัดการบัญชี <i class="fa fa-caret-down ms-1"></i></div>
+                            <div class="acc-body" id="rex-acc-body">
+                                <a href="change-password.html" class="acc-link">เปลี่ยนรหัสผ่าน</a><a href="top-up.html" class="acc-link">เติมเงินเข้าระบบ</a>
+                                <a href="record.html" class="acc-link">ประวัติการสั่งซื้อ</a><a href="admin.html" class="acc-link">ระบบจัดการแอดมิน</a>
+                            </div>
+                        </div>`;
+                    grid.innerHTML = `<a href="home.html" class="overlay-item"><i class="fa-light fa-house color-pink"></i><span>หน้าหลัก</span></a><a href="categories.html" class="overlay-item"><i class="fa-light fa-shop color-green"></i><span>ร้านค้า</span></a><a href="record.html" class="overlay-item"><i class="fa-light fa-file-lines color-orange"></i><span>ประวัติสั่งซื้อ</span></a><a href="top-up.html" class="overlay-item"><i class="fa-light fa-coins color-blue"></i><span>เติมเงิน</span></a>`;
+                } else {
+                    userSection.innerHTML = '';
+                    grid.innerHTML = `<a href="login.html" class="overlay-item"><i class="fa-light fa-right-to-bracket color-pink"></i><span>เข้าสู่ระบบ</span></a><a href="register.html" class="overlay-item"><i class="fa-light fa-user-plus color-green"></i><span>สมัครสมาชิก</span></a>`;
+                }
+            };
+
+            // [B] ฟังก์ชัน Logout (3 วินาทีตามสั่ง)
+            window.rexLogout = () => { document.getElementById('logoutConfirm').style.display = 'flex'; };
+            window.processRexLogout = () => {
+                document.getElementById('logoutConfirm').style.display = 'none';
+                setTimeout(() => {
+                    document.getElementById('logoutSuccess').style.display = 'flex';
+                    setTimeout(() => { localStorage.removeItem('current-user'); location.reload(); }, 3000); // 3 วินาที
+                }, 300);
+            };
+
+            // [C] ระบบ Auto Logout 8 นาที
+            let idleTimer;
+            const resetIdleTimer = () => {
+                clearTimeout(idleTimer);
+                if (localStorage.getItem('current-user')) {
+                    idleTimer = setTimeout(() => {
+                        localStorage.removeItem('current-user');
+                        location.reload();
+                    }, 8 * 60 * 1000); // 8 นาที
+                }
+            };
+            ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart'].forEach(evt => document.addEventListener(evt, resetIdleTimer));
+            resetIdleTimer();
+
+            window.toggleFullMenu = (show) => {
+                const menu = document.getElementById('rex-overlay');
+                if(show) { renderMenu(); menu.style.display = 'flex'; setTimeout(() => menu.classList.add('active'), 5); document.body.style.overflow = 'hidden'; }
+                else { menu.classList.remove('active'); setTimeout(() => menu.style.display = 'none', 300); document.body.style.overflow = 'auto'; }
+            };
+
+            const observer = new MutationObserver(() => {
+                ['.navbar', '.menu-wrapper', 'nav:not(#rex-nav)', '.sidebar', '#m-wrapper', '.header-main'].forEach(t => document.querySelectorAll(t).forEach(el => el.remove()));
+            });
+            observer.observe(document.documentElement, { childList: true, subtree: true });
+            document.getElementById('rex-site-name').innerText = localStorage.getItem('site-name') || 'RIS STORE';
+        })();
+
+        (function appendDesktopMenu() {
+            const nav = document.getElementById('rex-nav');
+            if(!nav) return;
+            const desktopWrapper = document.createElement('div');
+            desktopWrapper.className = 'desktop-menu-wrapper';
+            desktopWrapper.innerHTML = `
+                <div class="desktop-nav-links"><a href="home.html" class="d-link">หน้าหลัก</a><a href="categories.html" class="d-link">ร้านค้า</a><a href="contact.html" class="d-link">ติดต่อ</a><a href="top-up.html" class="d-link">เติมเงิน</a></div>
+                <div class="d-tools"><i class="fa-light fa-magnifying-glass"></i>
+                    <div style="position:relative;"><i class="fa-light fa-circle-user" id="d-user-btn"></i>
+                        <div class="d-user-dropdown" id="d-dropdown"><div class="grey-bar"></div><div id="d-dropdown-content"></div></div>
+                    </div>
+                </div>`;
+            nav.appendChild(desktopWrapper);
+            const userBtn = document.getElementById('d-user-btn');
+            const dropdown = document.getElementById('d-dropdown');
+
+            userBtn.onclick = (e) => {
+                e.stopPropagation();
+                const user = JSON.parse(localStorage.getItem('current-user'));
+                const content = document.getElementById('d-dropdown-content');
+                if(user) {
+                    content.innerHTML = `
+                        <div class="d-user-info"><span class="d-u-name">${user.username.toUpperCase()}</span><span class="d-u-pts">POINT: ${user.points.toLocaleString()}</span></div>
+                        <div class="d-list">
+                            <a href="change-password.html" class="d-item"><i class="fa-light fa-lock-keyhole color-pink"></i> เปลี่ยนรหัสผ่าน</a><a href="top-up.html" class="d-item"><i class="fa-light fa-wallet color-green"></i> เติมเงินเข้าระบบ</a>
+                            <a href="record.html" class="d-item"><i class="fa-light fa-receipt color-orange"></i> ประวัติการสั่งซื้อ</a><a href="admin.html" class="d-item"><i class="fa-light fa-user-gear color-blue"></i> จัดการหลังบ้าน</a>
+                            <div class="d-item d-logout" onclick="rexLogout()"><i class="fa-light fa-door-open"></i> ออกจากระบบ</div>
+                        </div>`;
+                } else {
+                    content.innerHTML = `<div class="d-list"><a href="login.html" class="d-item"><i class="fa-light fa-right-to-bracket color-pink"></i> เข้าสู่ระบบ</a><a href="register.html" class="d-item"><i class="fa-light fa-user-plus color-green"></i> สมัครสมาชิก</a></div>`;
+                }
+                dropdown.style.display = (dropdown.style.display === 'flex') ? 'none' : 'flex';
+            };
+            window.addEventListener('click', () => { if(dropdown) dropdown.style.display = 'none'; });
+        })();
+    </script>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo-group">
+                <img src="https://img5.pic.in.th/file/secure-sv1/-503_20260217145642.png" id="site-logo">
+                <span class="brand-name" id="display-name">RIS STORE</spa>
+            </div>
+
+            <div class="nav-desktop">
+                <a href="home.html" class="nav-link"><i class="fa fa-home"></i> หน้าหลัก</a>
+                <a href="top-up.html" class="nav-link"><i class="fa fa-coins"></i> เติมเงิน</a>
+                <a href="categories.html" class="nav-link"><i class="fa fa-shopping-basket"></i> ร้านค้า</a>
+                <a href="#" class="nav-link"><i class="fa fa-question-circle"></i> วิธีใช้</a>
+                <a href="contact.html" class="nav-link"><i class="fa fa-phone"></i> ติดต่อ</a>
+                <a href="#" class="nav-link logout-special" onclick="logout(event)">
+    <i class="fa-solid fa-door-open"></i> ออกจากระบบ
+</a>
+
+                <div class="user-dropdown-wrapper">
+                    <div class="user-pill" id="dt-user-btn">
+                        <i class="fa fa-circle-user"></i>
+                        <span>XLATION</span>
+                        <i class="fa fa-caret-down"></i>
+                    </div>
+                    
+                    <div class="desktop-dropdown" id="dt-dropdown">
+                        <div class="dropdown-item"><i class="fa fa-wallet"></i> Point : 0</div>
+                        <div class="dropdown-item"><i class="fa fa-star"></i> แต้มสะสม : 0</div>
+                        <a href="#" class="dropdown-item"><i class="fa fa-gift"></i> แลกของรางวัล</a>
+                        <div class="divider"></div>
+                        <div class="dropdown-label">การจัดการ</div>
+                        <a href="" class="dropdown-item"><i class="fa fa-history"></i> ประวติ</a>
+                        <a href="account.html" class="dropdown-item"><i class="fa fa-user-pen"></i> จัดการบัญชี</a>
+                        
+                        <a href="admin.html" class="dropdown-item"><i class="fa fa-wrench"></i> จัดการหลังร้าน</a>
+                     
+                        <div class="divider"></div>
+                        
+                    </div>
+     
+                </div>
+            </div>
+
+            <button class="mobile-toggle" id="m-open-btn"><i class="fa fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <div class="menu-wrapper" id="m-wrapper">
+        <div class="menu-overlay" id="m-overlay"></div>
+        <div class="menu-content">
+            <div class="mobile-menu-header">
+                <span class="m-title">RIS STORE</span>
+                <button id="m-close" class="m-close-btn"><i class="fa fa-times"></i></button>
+            </div>
+
+            <div class="user-card-m">
+                <i class="fa fa-circle-user avatar"></i>
+                <div class="u-info">
+                    <p class="u-name">xlation</p>
+                    <p class="u-points">Point : 0 | แต้ม : 0</p>
+                </div>
+            </div>
+
+            <div class="m-list-section">
+                <a href="#" class="m-list-item"><i class="fa fa-user-pen"></i> แก้ไขข้อมูลส่วนตัว</a>
+                <a href="admin.html" class="m-list-item"><i class="fa fa-wrench"></i> จัดการหลังร้าน</a>
+            </div>
+
+            <div class="grid-menu-m">
+                <a href="home.html" class="grid-box-m"><i class="fa fa-home"></i>หน้าหลัก</a>
+                <a href="categories.html" class="grid-box-m"><i class="fa fa-store"></i>ร้านค้า</a>
+                <a href="record.html" class="grid-box-m"><i class="fa fa-history"></i>ประวัติ</a>
+                <a href="top-up.html" class="grid-box-m"><i class="fa fa-wallet"></i>เติมเงิน</a>
+                <div id="sidebar-logout-container" style="display: none;">
+    <div class="glass-sidebar-item main-border-thin" onclick="handleLogout()">
+        <div class="item-content">
+            <i class="fa-solid fa-door-open door-icon"></i>
+            <div class="text-group">
+                <span class="sub-label">ACCOUNT SYSTEM</span>
+                <h2 class="main-label">ออกจากระบบ</h2>
+            </div>
+        </div>
+    </div>
+</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    
+  <script>
+    (function finalClean() {
+        const mainColor = localStorage.getItem('main-color') || '#ff0000'; 
+        const fontColor = localStorage.getItem('font-color') || '#ffffff'; 
+        const uiColor = localStorage.getItem('ui-color') || '#000000';   
+        const bgImage = localStorage.getItem('bg-image') || ''; // ดึงค่ารูปภาพ
+
+        const r = parseInt(mainColor.slice(1, 3), 16),
+              g = parseInt(mainColor.slice(3, 5), 16),
+              b = parseInt(mainColor.slice(5, 7), 16);
+        const mainGlass = `rgba(${r}, ${g}, ${b}, 0.15)`; 
+
+        const style = document.createElement('style');
+        
+        // Logic: หากยังไม่ใส่รูปภาพ ให้แสดงสี UI Color แทนที่พื้นหลัง
+        const bodyBg = (bgImage && bgImage !== '') 
+            ? `background-image: url('${bgImage}') !important; background-size: cover; background-position: center; background-attachment: fixed;` 
+            : `background-color: ${uiColor} !important; background-image: none !important;`;
+
+        style.innerHTML = `
+            /* บังคับใช้สี UI หรือรูปภาพ ที่พื้นหลังหลัก */
+            body {
+                ${bodyBg}
+            }
+
+            /* 1. สีพื้นหลังเมนู และ แถบเมนูเวลาเปิด (ใช้สี UI ตามสั่ง) */
+            .menu-content, .navbar {
+                background-color: ${uiColor} !important;
+            }
+
+            /* --------------------------------------------------------- */
+            /* ส่วนที่เหลือห้ามปรับแต่ง (ยกมาจากโค้ดเดิมของพี่เป๊ะๆ) */
+            /* --------------------------------------------------------- */
+
+            /* ลบเส้นกลางที่ซ้อนกันออกให้หมด */
+            .nav-container, .mobile-menu-header, .m-list-section {
+                border: none !important;
+                outline: none !important;
+            }
+
+            /* แก้บรรทัดประมาณ 120-125 */
+.navbar {
+    border-bottom: 1px solid ${mainColor}33 !important; /* เดิมไม่มี 33 */
+}
+
+.menu-content {
+    border: 1px solid ${mainColor}33 !important;      /* เปลี่ยนให้จางลง */
+    border-left: 0px solid ${mainColor} !important; /* สันข้างเมนูเอาไว้บางๆ พอ */
+}
+
+        /* แก้บรรทัดประมาณ 128-132 */
+.user-card-m, .grid-box-m, .m-list-item {
+    border: 1px solid ${mainColor}22 !important;    /* ใช้ 22 เพื่อให้เส้นจางมาก */
+    background-color: rgba(255, 255, 255, 0.03) !important; /* ใช้ขาวจางๆ แทนสีหลัก */
+    backdrop-filter: blur(10px); /* เพิ่มความเบลอให้ดูแพง */
+    margin-bottom: 8px !important;
+}
+            /* ปุ่มเมนู (ขีด 3 ขีด) กรอบสีที่ 1 / ขีดสีข้อความ */
+            .mobile-toggle {
+                background-color: transparent !important;
+                border: 1px solid ${mainColor} !important;
+                border-radius: 8px !important;
+            }
+            .mobile-toggle i {
+                color: ${fontColor} !important;
+            }
+
+            /* ฆ่าสีแดง Global */
+            [class*="red"], [style*="red"] {
+                border-color: ${mainColor} !important;
+            }
+
+            /* สีข้อความเดิมๆ */
+            .u-name, .u-points, .m-list-item, .grid-box-m, i {
+                color: ${fontColor} !important;
+           /* แก้บรรทัดประมาณ 145-150 */
+.brand-name, .m-title {
+    color: #ffffff !important; /* เปลี่ยนจาก mainColor เป็นสีขาว */
+    opacity: 0.9;
+    font-weight: 600;
+}
+            .m-close-btn {
+                background-color: ${mainColor} !important;
+                color: ${fontColor} !important;
+            }
+        `;
+        document.head.appendChild(style);
+    })();
+</script>
+  <script>
+    (function finalClean() {
+        const mainColor = localStorage.getItem('main-color') || '#ff0000'; 
+        const fontColor = localStorage.getItem('font-color') || '#ffffff'; 
+        const uiColor = localStorage.getItem('ui-color') || '#000000';   
+        const bgImage = localStorage.getItem('bg-image') || ''; 
+        const siteName = localStorage.getItem('site-name') || 'RIS STORE'; 
+
+        // --- 1. ฟังก์ชันเปลี่ยนชื่อแบบจ้องมอง (MutationObserver) ---
+        function updateAllNames() {
+            document.title = siteName;
+            // ค้นหาทุก Element ที่มี Text "RIS STORE"
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+            let node;
+            while (node = walker.nextNode()) {
+                if (node.nodeValue.includes('RIS STORE')) {
+                    node.nodeValue = node.nodeValue.replace(/RIS STORE/g, siteName);
+                }
+            }
+        }
+
+        // สั่งให้ทำงานทันที และจ้องมองการเปลี่ยนแปลงของหน้าเว็บตลอดเวลา
+        updateAllNames();
+        const observer = new MutationObserver(updateAllNames);
+        observer.observe(document.body, { childList: true, subtree: true });
+
+        // --- 2. ส่วนโครงสร้างสี (ห้ามแต่งมั่วตามสั่ง) ---
+        const r = parseInt(mainColor.slice(1, 3), 16),
+              g = parseInt(mainColor.slice(3, 5), 16),
+              b = parseInt(mainColor.slice(5, 7), 16);
+        const mainGlass = `rgba(${r}, ${g}, ${b}, 0.15)`; 
+
+        const style = document.createElement('style');
+        const bodyBg = (bgImage && bgImage !== '') 
+            ? `background-image: url('${bgImage}') !important; background-size: cover; background-position: center; background-attachment: fixed;` 
+            : `background-color: ${uiColor} !important; background-image: none !important;`;
+
+        style.innerHTML = `
+            body { ${bodyBg} }
+            .menu-content, .navbar { background-color: ${uiColor} !important; }
+            .nav-container, .mobile-menu-header, .m-list-section { border: none !important; outline: none !important; }
+            .navbar { border-bottom: 1px solid ${mainColor} !important; border-top: none !important; border-left: none !important; border-right: none !important; }
+            .menu-content { border: 1px solid ${mainColor} !important; border-left: 2px solid ${mainColor} !important; }
+            .user-card-m, .grid-box-m, .m-list-item { border: 1px solid ${mainColor} !important; background-color: ${mainGlass} !important; background-image: none !important; margin-bottom: 8px !important; }
+            .mobile-toggle { background-color: transparent !important; border: 1px solid ${mainColor} !important; border-radius: 8px !important; }
+            .mobile-toggle i { color: ${fontColor} !important; }
+            [class*="red"], [style*="red"] { border-color: ${mainColor} !important; }
+            .u-name, .u-points, .m-list-item, .grid-box-m, i { color: ${fontColor} !important; }
+            .brand-name, .m-title { color: ${mainColor} !important; }
+            .m-close-btn { background-color: ${mainColor} !important; color: ${fontColor} !important; }
+        `;
+        document.head.appendChild(style);
+    })();
+</script>
+<script>
+    (function universalSync() {
+        // 1. ดึงข้อมูลจากคีย์หน้า Theme ของพี่เป๊ะๆ
+        const siteLogo = localStorage.getItem('site-logo');
+        const siteBg = localStorage.getItem('site-bg');
+        const uiColor = localStorage.getItem('ui-color') || '#000000';
+
+        // 2. ฟังก์ชันบังคับเปลี่ยน (Brute Force)
+        const applyAssets = () => {
+            // --- จัดการพื้นหลัง ---
+            if (siteBg && siteBg.trim() !== "") {
+                document.body.style.cssText += `background-image: url("${siteBg}") !important; background-size: cover !important; background-attachment: fixed !important; background-position: center !important;`;
+            } else {
+                document.body.style.backgroundColor = uiColor;
+                document.body.style.backgroundImage = "none";
+            }
+
+            // --- จัดการ Logo (กวาดทุกรูปในครึ่งบนของหน้าเว็บ) ---
+            if (siteLogo && siteLogo.trim() !== "") {
+                // กวาดทุก <img> ใน 150px แรกของหน้าเว็บ (จุดที่โลโก้มักจะอยู่)
+                const allImgs = document.getElementsByTagName('img');
+                for (let img of allImgs) {
+                    // ถ้าเป็นรูปที่อยู่ใน Navbar หรือมีคำว่า logo ในคลาส/ไอดี หรือเป็นรูปแรกๆ ของหน้า
+                    if (img.closest('nav') || img.className.toLowerCase().includes('logo') || img.id.toLowerCase().includes('logo')) {
+                        img.src = siteLogo;
+                        img.srcset = ""; // ล้างค่าป้องกันรูปเดิมกลับมา
+                    }
+                }
+            }
+        };
+
+        // รันทันที และรันซ้ำทุก 1 วินาที (ป้องกันการโดนเขียนทับ)
+        applyAssets();
+        setInterval(applyAssets, 1000);
+    })();
+    
+</script>
+<script>
+    (function syncUserData() {
+        // 1. ดึงข้อมูลคนที่ล็อกอินอยู่จาก localStorage
+        const userData = JSON.parse(localStorage.getItem('current-user'));
+
+        // ฟังก์ชันอัปเดตข้อมูลบนหน้าจอ
+        const updateDisplay = () => {
+            if (userData) {
+                // --- ข้อมูลที่ดึงมา (ถ้าไม่มีให้เป็น 0 ตามสั่ง) ---
+                const username = userData.username || 'Guest';
+                const points = userData.points || 0;
+                const stars = userData.stars || 0; // หรือแต้มสะสม
+
+                // --- 2. เปลี่ยนชื่อผู้ใช้ (Desktop & Mobile) ---
+                // จุดที่ 1: ปุ่ม User บน Navbar
+                const dtUserBtn = document.querySelector('#dt-user-btn span');
+                if (dtUserBtn) dtUserBtn.innerText = username;
+
+                // จุดที่ 2: ชื่อในเมนูมือถือ (u-name)
+                const mUserName = document.querySelector('.u-name');
+                if (mUserName) mUserName.innerText = username;
+
+                // --- 3. เปลี่ยนพ้อยและแต้ม (Desktop & Mobile) ---
+                // จุดที่ 3: ใน Dropdown (Desktop)
+                const dropdownItems = document.querySelectorAll('.desktop-dropdown .dropdown-item');
+                dropdownItems.forEach(item => {
+                    if (item.innerHTML.includes('Point')) {
+                        item.innerHTML = `<i class="fa fa-wallet"></i> Point : ${points}`;
+                    }
+                    if (item.innerHTML.includes('แต้มสะสม')) {
+                        item.innerHTML = `<i class="fa fa-star"></i> แต้มสะสม : ${stars}`;
+                    }
+                });
+
+                // จุดที่ 4: ในการ์ดผู้ใช้ (Mobile)
+                const mUserPoints = document.querySelector('.u-points');
+                if (mUserPoints) {
+                    mUserPoints.innerText = `Point : ${points} | แต้ม : ${stars}`;
+                }
+            } else {
+                // ถ้าไม่ได้ล็อกอิน (เผื่อหลุดมาหน้านี้)
+                console.log("No user logged in.");
+                // window.location.href = 'login.html'; // ถ้าอยากให้เด้งไปล็อกอินให้เอาคอมเมนต์ออกครับ
+            }
+        };
+
+        // รันทันทีเมื่อโหลดหน้า
+        updateDisplay();
+        
+        // เพิ่มระบบ Logout ให้ปุ่ม "ออกจากระบบ"
+        const signOutBtn = document.querySelector('.sign-out');
+        if (signOutBtn) {
+            signOutBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.removeItem('current-user');
+                window.location.href = 'login.html';
+            });
+        }
+    })();
+</script>
+<script>
+    (function manageLoginMenu() {
+        // 1. ดึงข้อมูลสถานะการล็อกอิน และ สีหลัก
+        const currentUser = JSON.parse(localStorage.getItem('current-user'));
+        const mainColor = localStorage.getItem('main-color') || '#ff0000';
+        
+        // 2. เลือกจุดที่จะเปลี่ยน (เมนูมือถือ)
+        const menuContent = document.querySelector('.menu-content');
+        if (!menuContent) return;
+
+        // 3. ถ้า "ยังไม่ได้ล็อกอิน" ให้ล้างเมนูเดิมแล้วยัด 2 ปุ่มตามรูป
+        if (!currentUser) {
+            menuContent.innerHTML = `
+                <div class="mobile-menu-header">
+                    <img src="${localStorage.getItem('site-logo') || 'https://img5.pic.in.th/file/secure-sv1/-503_20260217145642.png'}" style="height:30px;">
+                    <span class="m-title" style="color: ${mainColor}">${localStorage.getItem('site-name') || 'RIS STORE'}</span>
+                    <button id="m-close" class="m-close-btn" style="background:${mainColor}"><i class="fa fa-times"></i></button>
+                </div>
+                
+                <div class="guest-menu-container" style="padding: 20px;">
+                    <a href="login.html" class="guest-btn" style="border: 2px solid ${mainColor}44; background: rgba(0,0,0,0.3);">
+                        <i class="fa fa-lock" style="color: ${mainColor}"></i>
+                        <span style="display:block; margin-top:10px;">เข้าสู่ระบบ</span>
+                    </a>
+                    
+                    <a href="register.html" class="guest-btn" style="border: 2px solid ${mainColor}44; background: rgba(0,0,0,0.3); margin-top: 15px;">
+                        <i class="fa fa-user-plus" style="color: ${mainColor}"></i>
+                        <span style="display:block; margin-top:10px;">สมัครสมาชิก</span>
+                    </a>
+                </div>
+            `;
+
+            // เพิ่ม CSS พิเศษสำหรับ 2 ปุ่มนี้
+            const style = document.createElement('style');
+            style.innerHTML = `
+                .guest-btn {
+                    display: block;
+                    width: 100%;
+                    padding: 30px 0;
+                    text-align: center;
+                    border-radius: 20px;
+                    text-decoration: none;
+                    color: white;
+                    font-size: 1.2rem;
+                    transition: 0.3s;
+                    backdrop-filter: blur(10px);
+                }
+                .guest-btn:active { transform: scale(0.95); }
+                .guest-btn i { font-size: 2rem; }
+            `;
+            document.head.appendChild(style);
+
+            // Re-bind ปุ่มปิดเมนูที่สร้างใหม่
+            document.getElementById('m-close').onclick = () => {
+                document.getElementById('m-wrapper').classList.remove('active');
+            };
+        }
+    })();
+</script>
+<script>
+    (function initLogoutBar() {
+        const mainColor = localStorage.getItem('main-color') || '#ff0000';
+        
+        // ฟังก์ชันสั่งออกจากระบบ
+        window.logout = function() {
+            if (confirm('คุณต้องการออกจากระบบใช่หรือไม่?')) {
+                localStorage.setItem('current-user', null); // ล้างข้อมูล
+                localStorage.removeItem('current-user');
+                window.location.href = 'login.html'; // ส่งกลับหน้าล็อกอิน
+            }
+        };
+
+        // ตรวจสอบและบังคับสีให้ตรงกับ Theme (ทำซ้ำทุก 1 วิ กันหลุด)
+        setInterval(() => {
+            const logoutBtn = document.querySelector('.logout-item');
+            if (logoutBtn) {
+                logoutBtn.style.borderColor = mainColor; // สีเส้นขอบ
+                const icon = logoutBtn.querySelector('i');
+                if (icon) icon.style.color = mainColor; // สีไอคอนประตู
+            }
+        }, 1000);
+    })();
+</script>
+<script>
+    (function smartSidebarLogout() {
+        // 1. ดึงค่าสีและข้อมูลยูสเซอร์
+        const mainColor = localStorage.getItem('main-color') || '#ff0000';
+        const currentUser = localStorage.getItem('current-user');
+
+        function updateMenu() {
+            // 2. หาจุดที่จะเอาปุ่มไปวาง (ในเมนูเนื้อหาของมือถือ)
+            const menuContent = document.querySelector('.menu-content');
+            const isLoggedIn = localStorage.getItem('current-user');
+
+            if (menuContent) {
+                let logoutBtn = document.getElementById('sidebar-logout-btn');
+
+                if (isLoggedIn) {
+                    // --- ถ้าล็อกอินแล้ว: ต้องมีปุ่มออกจากระบบ ---
+                    if (!logoutBtn) {
+                        logoutBtn = document.createElement('a');
+                        logoutBtn.id = 'sidebar-logout-btn';
+                        logoutBtn.href = 'javascript:void(0)';
+                        logoutBtn.className = 'm-list-item'; // ใช้คลาสเดียวกับ "จัดการหลังร้าน"
+                        logoutBtn.style.cssText = `
+                            display: flex !important;
+                            align-items: center !important;
+                            gap: 12px !important;
+                            margin-top: 15px !important;
+                            border: 1px solid ${mainColor} !important;
+                            color: white !important;
+                            padding: 12px 15px !important;
+                            border-radius: 10px !important;
+                            text-decoration: none !important;
+                            background: rgba(0,0,0,0.2) !important;
+                        `;
+                        logoutA.innerHTML = `<i class="fa-solid fa-door-open" style="color:${mainColor}"></i> <span>ออกจากระบบ</span>`;
+                        
+                        logoutBtn.onclick = function() {
+                            if (confirm('ยืนยันการออกจากระบบ?')) {
+                                localStorage.removeItem('current-user');
+                                window.location.href = 'login.html';
+                            }
+                        };
+                        
+                        // เอาไปต่อท้ายสุดในเมนู
+                        menuContent.appendChild(logoutBtn);
+                    }
+                } else {
+                    // --- ถ้าไม่ได้ล็อกอิน: ถ้ามีปุ่มอยู่ให้ลบทิ้ง ---
+                    if (logoutBtn) {
+                        logoutBtn.remove();
+                    }
+                }
+            }
+        }
+
+        // รันทันทีและเช็คซ้ำทุก 1 วินาที
+        updateMenu();
+        setInterval(updateMenu, 1000);
+    })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function checkSidebarLogout() {
+        const themeColor = localStorage.getItem('main-color') || '#ff0000';
+        const currentUser = localStorage.getItem('current-user');
+        const container = document.getElementById('sidebar-logout-container');
+
+        // ตั้งค่าสีธีม
+        document.documentElement.style.setProperty('--main-theme', themeColor);
+
+        // เงื่อนไข: ต้องล็อกอินก่อนถึงจะขึ้น
+        if (currentUser && container) {
+            container.style.display = 'block';
+        } else if (container) {
+            container.style.display = 'none';
+        }
+    }
+
+    function handleLogout() {
+        const color = localStorage.getItem('main-color') || '#ff0000';
+
+        // ยืนยันก่อนออก (Pop-up ขาว)
+        Swal.fire({
+            title: 'ออกจากระบบ?',
+            text: "คุณต้องการลงชื่อออกใช่หรือไม่",
+            icon: 'warning',
+            iconColor: '#ff9800',
+            showCancelButton: true,
+            confirmButtonText: 'ยืนยัน',
+            cancelButtonText: 'ยกเลิก',
+            confirmButtonColor: color,
+            background: '#ffffff',
+            customClass: { popup: 'swal-white-ui', title: 'swal-title-dark' }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                localStorage.removeItem('current-user');
+                
+                // แจ้งเตือนสำเร็จ (Pop-up ขาว)
+                Swal.fire({
+                    title: 'สำเร็จ!',
+                    icon: 'success',
+                    background: '#ffffff',
+                    timer: 1000,
+                    showConfirmButton: false,
+                    customClass: { popup: 'swal-white-ui', title: 'swal-title-dark' }
+                }).then(() => {
+                    window.location.href = 'index.html';
+                });
+            }
+        });
+    }
+
+    // รันระบบเช็ค
+    checkSidebarLogout();
+    setInterval(checkSidebarLogout, 1000); // เช็คสถานะและสีตลอดเวลา
+</script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function handleLogout() {
+        const themeColor = localStorage.getItem('main-color') || '#ff0000';
+
+        const sidebar = document.getElementById('m-wrapper') || document.querySelector('.sidebar');
+        if (sidebar) sidebar.style.left = "-100%"; 
+
+        Swal.fire({
+            title: 'ออกจากระบบ?',
+            text: '.', 
+            icon: 'warning',
+            iconColor: '#f8bb86',
+            showCancelButton: true,
+            confirmButtonText: 'ยืนยัน',
+            cancelButtonText: 'ยกเลิก',
+            
+            width: '32em', 
+            background: '#ffffff',
+            
+            buttonsStyling: false,
+            customClass: {
+                popup: 'login-standard-popup',
+                icon: 'custom-icon-size',    
+                title: 'custom-title-pos',  
+                confirmButton: 'my-confirm-btn',
+                cancelButton: 'my-cancel-btn',
+                htmlContainer: 'login-standard-text'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                localStorage.removeItem('current-user');
+                Swal.fire({
+                    title: 'ออกจากระบบสำเร็จ!',
+                    icon: 'success',
+                    background: '#ffffff',
+                    width: '32em',
+                    timer: 1200,
+                    showConfirmButton: false,
+                    customClass: {
+                        popup: 'login-standard-popup',
+                        icon: 'custom-icon-size',
+                        title: 'custom-title-pos'
+                    }
+                }).then(() => {
+                    window.location.reload(); 
+                });
+            }
+        });
+    }
+</script>
+
+<style>
+    /* =========================================
+       📍 จุดที่พี่สั่งปรับระยะ (Update)
+       ========================================= */
+    
+    .custom-icon-size {
+        transform: scale(1.2) !important; 
+        margin-top: 10px !important; /* ดันไอคอนลงมาจากขอบบนนิดนึง */
+        margin-bottom: 10px !important; /* ระยะไอคอนห่างจากข้อความ (10px ตามสั่ง) */
+    }
+
+    .custom-title-pos {
+        margin-top: 0px !important; 
+        margin-bottom: 5px !important; /* ระยะข้อความห่างจากปุ่ม (5px ตามสั่ง) */
+        
+        font-family: 'Kanit', sans-serif !important;
+        font-weight: 600 !important;
+        font-size: 1.7rem !important;
+        color: #000 !important;
+        padding: 0 !important;
+    }
+
+    .login-standard-text {
+        /* ปิดจุด (.) ไม่ให้กินพื้นที่ เพื่อให้ปุ่มขยับขึ้นมาชิดข้อความ */
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        visibility: hidden;
+    }
+
+    /* ========================================= */
+
+    .login-standard-popup {
+        border-radius: 40,px !important;
+        min-height: auto !important; /* ให้สูงตามเนื้อหาจริง จะได้ดูแบน */
+        padding: 20px !important;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.1) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        border: none !important;
+    }
+
+    .my-confirm-btn {
+        background-color: #ffff00 !important; 
+        color: #fff !important; 
+        border: none !important;
+        border-radius: 6px !important;
+        padding: 10px 35px !important;
+        font-size: 1.1rem !important;
+        font-weight: bold !important;
+        margin: 10px 8px 0 8px !important; /* เพิ่ม margin-top 10px เพื่อเว้นระยะจากตัวหนังสือ */
+        cursor: pointer;
+    }
+
+    .my-cancel-btn {
+        background-color: #aaa !important; 
+        color: #fff !important;
+        border: none !important;
+        border-radius: 6px !important;
+        padding: 10px 35px !important;
+        font-size: 1.1rem !important;
+        margin: 10px 8px 0 8px !important;
+        cursor: pointer;
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    function handleLogout() {
+        // 1. เคลียร์ข้อมูลทันที (ไม่ต้องรอถาม)
+        localStorage.removeItem('current-user');
+
+        // 2. ปิด Sidebar ทันทีเพื่อให้เห็น Pop-up ชัดๆ
+        const sidebar = document.getElementById('m-wrapper') || document.querySelector('.sidebar');
+        if (sidebar) sidebar.style.left = "-100%"; 
+
+        // 3. แสดง Pop-up ติ๊กถูกสีเขียว (ถอดแบบหน้า Login สำเร็จ)
+        Swal.fire({
+            title: 'ออกจากระบบสำเร็จ!',
+            text: 'ยินดีต้อนรับสู่หน้าหลัก', // หรือลบออกก็ได้ครับ
+            icon: 'success',
+            iconColor: '#a5dc86', // สีเขียวตามรูป Screenshot
+            showConfirmButton: false, // ไม่มีปุ่มกด
+            timer: 1500, // แสดง 1.5 วินาทีแล้วหายไปเอง
+            width: '450px',
+            background: '#ffffff',
+            customClass: {
+                popup: 'login-success-popup',
+                icon: 'login-success-icon',
+                title: 'login-success-title'
+            }
+        }).then(() => {
+            // 4. รีเฟรชหน้าเพื่อเปลี่ยนสถานะเมนู
+            window.location.reload(); 
+        });
+        
+        // --- แก้บั๊กเผื่อพี่กดยกเลิกกลางคันหรือไม่ให้หน้าจอล็อก ---
+        document.body.style.overflow = 'auto';
+        document.body.classList.remove('swal2-shown');
+    }
+</script>
+
+<style>
+    /* สัดส่วนแบบเดียวกับหน้า Login สำเร็จที่พี่ส่งรูปมา */
+    .login-success-popup {
+        border-radius: 20px !important;
+        padding: 30px !important;
+        height: auto !important;
+        min-height: 250px !important;
+        box-shadow: 0 15px 45px rgba(0,0,0,0.1) !important;
+        border: none !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+    }
+
+    /* ไอคอนติ๊กถูก ขยายให้ใหญ่เด่น */
+    .login-success-icon {
+        transform: scale(1.2) !important;
+        margin-top: 10px !important;
+        margin-bottom: 10px !important; /* ห่างจากข้อความ 10px */
+    }
+
+    /* ข้อความ "ออกจากระบบสำเร็จ!" */
+    .login-success-title {
+        font-family: 'Kanit', sans-serif !important;
+        font-weight: 600 !important;
+        font-size: 1.8rem !important;
+        color: #000 !important;
+        margin-top: 10px !important;
+    }
+</style>
+  
+  
+
+
+
+
+
+<div class="banner-dynamic-wrapper">
+    <div class="banner-slider-container" id="dynamic-container">
+        <div id="slider-wrapper" class="slider-track">
+            </div>
+        
+        <button class="slide-nav prev" onclick="changeSlide(-1)">&#10094;</button>
+        <button class="slide-nav next" onclick="changeSlide(1)">&#10095;</button>
+    </div>
+</div>
+
+<style>
+    :root {
+        --main-red: #ff0000;
+        --border-red: rgba(255, 0, 0, 0.2); /* ลดความเข้มของเงาลง [cite: 2026-02-21] */
+    }
+
+    .banner-dynamic-wrapper {
+        padding: 100px 15px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .banner-slider-container {
+        position: relative;
+        width: 100%;
+        height: auto;
+        background: transparent;
+        border-radius: 20px;
+        /* ปรับเส้นขอบให้เล็กลง (0px) และใช้สีตามธีม [cite: 2026-02-21] */
+        border: 0px solid var(--main-red); 
+        overflow: hidden;
+        /* ลดการเรืองแสงให้เหลือแค่บางๆ [cite: 2026-02-21] */
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); 
+        transition: height 0.5s ease;
+    }
+
+    .slider-track {
+        display: flex;
+        transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        width: 100%;
+    }
+
+    .slide-item { min-width: 100%; }
+    
+    .slide-item img { 
+        width: 100%; 
+        height: auto; 
+        display: block;
+        /* ขอบรูปมนให้รับกับกรอบนอก */
+        border-radius: 20px; 
+    }
+
+    /* ปุ่มควบคุมแบบ Minimal [cite: 2026-02-21] */
+    .slide-nav {
+        position: absolute; top: 50%; transform: translateY(-50%);
+        background: rgba(0,0,0,0.4); 
+        color: #fff; 
+        border: 1px solid rgba(255,255,255,0.1); /* ขอบปุ่มปกติให้บางที่สุด */
+        padding: 10px 14px; 
+        cursor: pointer; 
+        border-radius: 50%;
+        z-index: 10; 
+        transition: 0.3s;
+        font-size: 16px;
+    }
+
+    /* เมื่อ Hover ถึงจะโชว์สีธีมหลัก */
+    .slide-nav:hover { 
+        background: var(--main-red); 
+        border-color: var(--main-red);
+        box-shadow: 0 0 10px var(--main-red);
+    }
+
+    .next { right: 15px; }
+    .prev { left: 15px; }
+    
+</style>
+
+<script>
+    // ดึงค่าธีมเพื่ออัปเดตตัวแปร CSS [cite: 2026-02-21]
+    function updateSliderTheme() {
+        const mainColor = localStorage.getItem('main-color') || '#ff0000';
+        document.documentElement.style.setProperty('--main-red', mainColor);
+    }
+
+    let currentIdx = 0;
+    let autoSlideInterval;
+
+    function initSlider() {
+        updateSliderTheme();
+        const data = JSON.parse(localStorage.getItem('my_banners')) || [];
+        const wrapper = document.getElementById('slider-wrapper');
+
+        if (data.length > 0) {
+            wrapper.innerHTML = data.map((item) => `
+                <div class="slide-item">
+                    <img src="${item.url}" alt="Banner">
+                </div>
+            `).join('');
+            startAutoSlide();
+        }
+    }
+
+    function updateSliderPosition() {
+        const wrapper = document.getElementById('slider-wrapper');
+        const offset = -currentIdx * 100;
+        wrapper.style.transform = `translateX(${offset}%)`;
+    }
+
+    function changeSlide(n) {
+        const slides = document.querySelectorAll('.slide-item');
+        if (slides.length <= 1) return;
+        currentIdx = (currentIdx + n + slides.length) % slides.length;
+        updateSliderPosition();
+        clearInterval(autoSlideInterval);
+        startAutoSlide();
+    }
+
+    function startAutoSlide() {
+        autoSlideInterval = setInterval(() => changeSlide(1), 10000);
+    }
+
+    document.addEventListener('DOMContentLoaded', initSlider);
+</script>
+
+<div id="popup-overlay" class="popup-overlay">
+    <div id="popup-card" class="popup-content">
+        <button class="popup-close-btn" onclick="closePopupWithLogic()">&times;</button>
+        
+        <div class="popup-body">
+            <img id="popup-img" src="" alt="Popup Image">
+        </div>
+        
+        <div class="popup-footer">
+            <label class="popup-check-wrapper">
+                <input type="checkbox" id="popup-timer-check">
+                <span class="custom-checkbox"></span>
+                <span class="label-text">ปิด pop-up 5 นาที</span>
+            </label>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --main-red: #ff0000; /* จะถูกแทนที่ด้วยสีธีมจาก JS [cite: 2026-02-21] */
+    }
+
+    .popup-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(10px);
+        display: none; align-items: center; justify-content: center; z-index: 999999;
+    }
+
+    /* อนิเมชั่นเด้งขึ้น (Bounce In) [cite: 2026-02-21] */
+    .popup-content {
+        position: relative; max-width: 90%; width: auto; min-width: 300px;
+        transform: scale(0.5); opacity: 0;
+        transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s;
+    }
+    .popup-content.active { transform: scale(1); opacity: 1; }
+    
+    /* อนิเมชั่นเด้งกลับตอนปิด (Zoom Out) [cite: 2026-02-21] */
+    .popup-content.closing { transform: scale(0.3); opacity: 0; }
+
+    .popup-body img {
+        width: 100%; height: auto; max-height: 75vh;
+        border: 1px solid var(--main-red); /* เส้นขอบเล็กๆ ตามสั่ง [cite: 2026-02-21] */
+        border-radius: 15px; display: block;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    }
+
+    /* ปุ่มกากบาทขวาบนกรอบ [cite: 2026-02-21] */
+    .popup-close-btn {
+        position: absolute; top: -15px; right: -15px;
+        width: 35px; height: 35px; background: var(--main-red);
+        color: #fff; border: none; border-radius: 50%;
+        font-size: 24px; cursor: pointer; z-index: 100;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 0 15px rgba(0,0,0,0.4);
+    }
+
+    /* Footer & Custom Checkbox [cite: 2026-02-21] */
+    .popup-footer { 
+        margin-top: 15px; display: flex; justify-content: center; 
+    }
+    .popup-check-wrapper {
+        display: flex; align-items: center; gap: 10px; cursor: pointer;
+        background: rgba(0,0,0,0.7); padding: 8px 18px; border-radius: 30px;
+        border: 1px solid rgba(255,255,255,0.1); transition: 0.3s;
+    }
+    .popup-check-wrapper:hover { border-color: var(--main-red); }
+    
+    .popup-check-wrapper input { display: none; }
+    
+    .custom-checkbox {
+        width: 20px; height: 20px; border: 2px solid var(--main-red);
+        border-radius: 6px; position: relative; transition: 0.3s;
+    }
+    .popup-check-wrapper input:checked + .custom-checkbox { background: var(--main-red); }
+    .popup-check-wrapper input:checked + .custom-checkbox::after {
+        content: '\2713'; position: absolute; left: 3px; top: -2px; color: #fff; font-size: 15px;
+    }
+    .label-text { color: #fff; font-size: 15px; font-weight: 400; font-family: 'Kanit', sans-serif; }
+</style>
+
+<script>
+    // 1. ฟังก์ชันแสดง Pop-up ทันทีเมื่อโหลดหน้า [cite: 2026-02-21]
+    function initPopup() {
+        const popupUrl = localStorage.getItem('site_popup_url_active');
+        const hiddenUntil = localStorage.getItem('popup_hide_timer'); // ใช้ localStorage เพื่อให้ปิดข้าม Tab ได้จริง
+        
+        // เช็คเวลาปัจจุบันเทียบกับเวลาที่บันทึกไว้ [cite: 2026-02-21]
+        if (!popupUrl || (hiddenUntil && Date.now() < hiddenUntil)) return;
+
+        const overlay = document.getElementById('popup-overlay');
+        const card = document.getElementById('popup-card');
+        const img = document.getElementById('popup-img');
+
+        img.src = popupUrl;
+        overlay.style.display = 'flex';
+        
+        // อนิเมชั่นเด้งเข้า [cite: 2026-02-21]
+        setTimeout(() => card.classList.add('active'), 100);
+    }
+
+    // 2. ฟังก์ชันปิด พร้อมตรรกะ 5 นาที [cite: 2026-02-21]
+    function closePopupWithLogic() {
+        const isChecked = document.getElementById('popup-timer-check').checked;
+        const card = document.getElementById('popup-card');
+        const overlay = document.getElementById('popup-overlay');
+
+        // ถ้าติ๊กถูก บันทึกเวลาปัจจุบัน + 5 นาที [cite: 2026-02-21]
+        if (isChecked) {
+            const expireIn = Date.now() + (5 * 60 * 1000); 
+            localStorage.setItem('popup_hide_timer', expireIn);
+        }
+
+        // อนิเมชั่นเด้งกลับตอนปิด [cite: 2026-02-21]
+        card.classList.add('closing');
+        
+        setTimeout(() => {
+            overlay.style.display = 'none';
+            card.classList.remove('active', 'closing');
+        }, 400);
+    }
+
+    // 3. ดึงสีธีมมาใช้กับ Pop-up [cite: 2026-02-21]
+    function syncThemeForPopup() {
+        const mainColor = localStorage.getItem('main-color') || '#ff0000';
+        document.documentElement.style.setProperty('--main-red', mainColor);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        syncThemeForPopup();
+        initPopup();
+    });
+</script>
+
+
+
+
+
+
+
+
+
+<div class="site-layout-wrapper announce-offset-custom">
+    <div class="announce-premium-box-mini">
+        <div class="label-white-pill-mini">
+            <i class="fa-solid fa-scroll"></i> ประกาศ
+        </div>
+        <div class="fade-shadow-left"></div>
+        <div class="scroll-container-mini">
+            <div id="scrolling-text" class="marquee-text-mini"></div>
+            <div id="scrolling-text-copy" class="marquee-text-mini"></div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .site-layout-wrapper {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 15px;
+        box-sizing: border-box;
+    }
+
+    .announce-offset-custom {
+        margin-top: -85px !important; 
+        margin-bottom: 5px; 
+    }
+
+    .announce-premium-box-mini {
+        position: relative;
+        width: 100%;
+        height: 42px; 
+        background: #0a0a0a; 
+        border: 1px solid rgba(255, 255, 255, 0.05); 
+        border-radius: 10px; 
+        display: flex;
+        align-items: center;
+        padding: 4px;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    .label-white-pill-mini {
+        position: relative;
+        z-index: 3;
+        background: #ffffff;
+        color: #000000;
+        height: 100%;
+        padding: 0 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 7px;
+        white-space: nowrap;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .fade-shadow-left {
+        position: absolute;
+        left: 85px; 
+        top: 0;
+        width: 40px;
+        height: 100%;
+        background: linear-gradient(to right, #0a0a0a, transparent); 
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    .scroll-container-mini {
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        /* ปรับระยะห่างหลังเงา */
+        padding-left: 20px; 
+        z-index: 1;
+        white-space: nowrap;
+    }
+
+    /* แก้ไขส่วนการเคลื่อนที่ [cite: 2026-02-22] */
+    .marquee-text-mini {
+        display: inline-block;
+        color: #bbbbbb;
+        font-size: 12.5px;
+        padding-right: 50px; /* ระยะห่างระหว่างข้อความชุดที่ 1 และ 2 */
+        animation: marqueeFlow 25s linear infinite; /* ปรับเวลาให้เนียน */
+        will-change: transform;
+    }
+
+    @keyframes marqueeFlow {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-100%); } /* วิ่งไปทางซ้ายจนสุดชุดตัวเองแล้ววนใหม่ทันที */
+    }
+
+    /* หยุดเมื่อเอาเมาส์วางเพื่อให้คนอ่านได้ง่าย */
+    .announce-premium-box-mini:hover .marquee-text-mini {
+        animation-play-state: paused;
+    }
+</style>
+
+<script>
+    function syncAnnounceData() {
+        const text = localStorage.getItem('site_announce_text') || "ข้อความประกาศจากหลังบ้าน : ยินดีต้อนรับสู่เว็บไซต์ของเราครับ";
+        const element = document.getElementById('scrolling-text');
+        const elementCopy = document.getElementById('scrolling-text-copy');
+        
+        if (element) element.innerHTML = text;
+        if (elementCopy) elementCopy.innerHTML = text; // ก๊อปปี้ข้อความใส่ชุดที่ 2 [cite: 2026-02-22]
+    }
+    document.addEventListener('DOMContentLoaded', syncAnnounceData);
+</script>
+
+
+
+
+
+<div class="site-layout-wrapper stats-grid" id="stats-container">
+    
+    <div class="stat-card" onclick="setActiveStat(event, this)">
+        <div class="stat-info">
+            <p class="stat-label">ผู้ใช้ทั้งหมด</p>
+            <h2 class="stat-value"><span id="stat-total-users">0</span> <span>คน</span></h2>
+        </div>
+        <div class="icon-frame-god icon-v-green">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="card-soft-white"></div>
+    </div>
+
+    <div class="stat-card" onclick="setActiveStat(event, this)">
+        <div class="stat-info">
+            <p class="stat-label">สินค้าทั้งหมด</p>
+            <h2 class="stat-value"><span id="stat-total-items">0</span> <span>รายการ</span></h2>
+        </div>
+        <div class="icon-frame-god icon-v-blue">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </div>
+        <div class="card-soft-white"></div>
+    </div>
+
+    <div class="stat-card" onclick="setActiveStat(event, this)">
+        <div class="stat-info">
+            <p class="stat-label">สต็อกพร้อมส่ง</p>
+            <h2 class="stat-value"><span id="stat-total-stock">0</span> <span>ชิ้น</span></h2>
+        </div>
+        <div class="icon-frame-god icon-v-yellow">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        </div>
+        <div class="card-soft-white"></div>
+    </div>
+
+    <div class="stat-card" onclick="setActiveStat(event, this)">
+        <div class="stat-info">
+            <p class="stat-label">ทำรายการสำเร็จ</p>
+            <h2 class="stat-value"><span id="stat-success-orders">0</span> <span>รายการ</span></h2>
+        </div>
+        <div class="icon-frame-god icon-v-purple">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <div class="card-soft-white"></div>
+    </div>
+</div>
+
+<style>
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+
+    .stat-card {
+        background: #080808; 
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 18px;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition: border 0.3s ease, background 0.3s ease;
+    }
+
+    .card-soft-white {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: radial-gradient(circle at center, rgba(255, 255, 255, 0.06) 0%, transparent 70%);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .icon-frame-god {
+        width: 44px; height: 44px;
+        border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.3s ease, color 0.3s ease;
+        z-index: 2;
+    }
+
+    /* สีปกติ */
+    .icon-v-green  { background: rgba(39, 174, 96, 0.08); color: #1e8449; }
+    .icon-v-blue   { background: rgba(41, 128, 185, 0.08); color: #21618c; }
+    .icon-v-yellow { background: rgba(243, 156, 18, 0.08); color: #9a7d0a; }
+    .icon-v-purple { background: rgba(142, 68, 173, 0.08); color: #633974; }
+
+    /* สถานะ Active */
+    .stat-card.active { border-color: rgba(255, 255, 255, 0.12); background: #0a0a0a; }
+    .stat-card.active .card-soft-white { opacity: 1; }
+
+    /* ขยายเฉพาะแถบสีไอคอน 1.1 เท่าตามบรีฟ */
+    .stat-card.active .icon-frame-god { transform: scale(1.1); }
+    .stat-card.active .icon-v-green  { background: rgba(46, 204, 113, 0.25); color: #2ecc71; }
+    .stat-card.active .icon-v-blue   { background: rgba(52, 152, 219, 0.25); color: #3498db; }
+    .stat-card.active .icon-v-yellow { background: rgba(241, 196, 15, 0.25); color: #f1c40f; }
+    .stat-card.active .icon-v-purple { background: rgba(155, 89, 182, 0.25); color: #9b59b6; }
+
+    .stat-label { color: #555; font-size: 13px; font-weight: 500; margin: 0; position: relative; z-index: 2; }
+    .stat-value { color: #fff; font-size: 24px; font-weight: 800; margin-top: 4px; position: relative; z-index: 2; }
+    .stat-value span { font-size: 12px; color: #333; margin-left: 4px; }
+</style>
+
+<script>
+    function syncStats() {
+        // 1. ดึงข้อมูลสินค้าและนับสต็อกรวม
+        const allItems = JSON.parse(localStorage.getItem('site_items')) || [];
+        let totalStockCount = 0;
+        allItems.forEach(item => {
+            if (item.stock) {
+                // ถ้าเก็บเป็น Array (เช่นรายการ Serial) ให้นับ length ถ้าเก็บเป็นตัวเลขให้นับค่าตรงๆ
+                totalStockCount += Array.isArray(item.stock) ? item.stock.length : (parseInt(item.stock) || 0);
+            }
+        });
+
+        // 2. ดึงจำนวนผู้ใช้ (ใช้ Key 'all-users' ตามหน้า Login ของพี่)
+        const allUsers = JSON.parse(localStorage.getItem('all-users')) || [];
+
+        // 3. ดึงจำนวนรายการสำเร็จ
+        const siteHistory = JSON.parse(localStorage.getItem('site_history')) || [];
+
+        // อัปเดตตัวเลขลงหน้าเว็บ
+        const updateText = (id, val) => { const el = document.getElementById(id); if(el) el.innerText = val; };
+        
+        updateText('stat-total-users', allUsers.length); // ผู้ใช้ทั้งหมดจากหน้านักสมัคร/ล็อกอิน
+        updateText('stat-total-items', allItems.length); // จำนวนรายการสินค้า
+        updateText('stat-total-stock', totalStockCount); // ผลรวมสต็อกทุกชิ้น
+        updateText('stat-success-orders', siteHistory.length); // จำนวนประวัติสำเร็จ
+    }
+
+    function setActiveStat(event, element) {
+        event.stopPropagation();
+        document.querySelectorAll('.stat-card').forEach(card => card.classList.remove('active'));
+        element.classList.add('active');
+    }
+
+    document.addEventListener('click', (e) => {
+        const container = document.getElementById('stats-container');
+        if (container && !container.contains(e.target)) {
+            document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('active'));
+        }
+    });
+
+    // รันทันทีเมื่อโหลดหน้า
+    document.addEventListener('DOMContentLoaded', syncStats);
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="error-popup" class="popup-error-container">
+    <div class="popup-content">
+        <div class="popup-body">
+            <i class="fa-solid fa-circle-xmark error-icon"></i>
+            <span class="popup-text">เกิดข้อผิดพลาด: ไม่พบฟังก์ชันระบบ</span>
+        </div>
+        <button class="popup-btn" onclick="closeErrorPopup()">ตกลง</button>
+    </div>
+</div>
+
+<style>
+    .popup-error-container {
+        display: none; position: fixed; top: 50%; left: 50%;
+        transform: translate(-50%, -50%); width: 450px; /* กว้างตามมาตรฐาน [cite: 2026-02-21] */
+        background: #1a1a1a; border: 1px solid #ff4444;
+        border-radius: 8px; z-index: 9999; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .popup-content { display: flex; flex-direction: column; align-items: center; }
+    .popup-body { 
+        display: flex; align-items: center; 
+        gap: 10px; /* ระยะไอคอน-ข้อความ 10px [cite: 2026-02-21] */
+        margin-bottom: 5px; /* ระยะข้อความ-ปุ่ม 5px [cite: 2026-02-21] */
+    }
+    .error-icon { color: #ff4444; font-size: 24px; }
+    .popup-text { color: #fff; font-size: 16px; font-family: 'Kanit', sans-serif; }
+    .popup-btn {
+        background: #ff4444; color: white; border: none;
+        padding: 8px 25px; border-radius: 5px; cursor: pointer;
+        font-family: 'Kanit', sans-serif; transition: 0.3s;
+    }
+    .popup-btn:hover { background: #cc0000; }
+/* แก้ไข Uncaught ReferenceError: logoutA is not defined [cite: 2026-02-22] */
+
+// 1. สร้างฟังก์ชันที่ขาดไป เพื่อรองรับการกดปุ่ม
+window.logoutA = function(event) {
+    if(event) event.preventDefault();
+    
+    // เรียกใช้ฟังก์ชัน logout หลักที่พี่มีอยู่แล้ว
+    if (typeof logout === "function") {
+        logout();
+    } else {
+        // ถ้าหาฟังก์ชันหลักไม่เจอ ให้แสดง Pop-up กากบาทแทน
+        showErrorPopup();
+    }
+};
+
+// ฟังก์ชันเปิด-ปิด Pop-up ตามมาตรฐานของพี่
+function showErrorPopup() {
+    document.getElementById('error-popup').style.display = 'block';
+}
+
+function closeErrorPopup() {
+    document.getElementById('error-popup').style.display = 'none';
+}
+</style>
+
+
+
+
+
+
+<div class="background-premium"></div>
+
+<style>
+    .background-premium {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: -1;
+        background-color: #050505; /* พื้นหลังดำสนิท [cite: 2026-02-22] */
+        
+        /* 1. จุดเทาขาว: ความคมชัด 0.15 ขนาด 1.2px คมชัดทุกหน้าจอ [cite: 2026-02-22] */
+        background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1.2px, transparent 1.2px);
+        background-repeat: repeat;
+        
+        /* [มือถือ] ช่องไฟ 25px สวยพอดีสำหรับแนวตั้ง [cite: 2026-02-22] */
+        background-size: 25px 25px; 
+        
+        overflow: hidden;
+    }
+
+    /* 2. [ปรับใหม่] เงาสีขาวด้านบน (Soft White Glow) - ลดความเข้มลงตามสั่ง [cite: 2026-02-22] */
+    .background-premium::before {
+        content: "";
+        position: absolute;
+        top: -15%; /* ดันขึ้นไปอีกเพื่อให้เห็นแค่ปลายแสงฟุ้งๆ */
+        left: 50%;
+        transform: translateX(-50%);
+        width: 130%; 
+        height: 60%;
+        /* ใช้สีขาวแค่ 0.04 (4%) เพื่อความนวลบาง [cite: 2026-02-22] */
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 0%, transparent 70%);
+        pointer-events: none;
+        filter: blur(30px); /* เพิ่มความเบลอให้แสงดูเนียนไปกับพื้นหลัง */
+    }
+
+    /* 3. [หน้าจอคอม] ปรับช่องไฟจุดให้ห่างขึ้น 50px เพื่อความคมชัดในแนวนอน [cite: 2026-02-22] */
+    @media (min-width: 1024px) {
+        .background-premium {
+            background-size: 50px 50px; 
+        }
+        
+        .background-premium::before {
+            /* ในคอมลดความสว่างลงอีกนิดเพื่อความสบายตา */
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 65%);
+        }
+    }
+
+    /* 4. เพิ่มแสงไล่ระดับจางๆ ทั่วจอให้ดูมีมิติ [cite: 2026-02-22] */
+    .background-premium::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.01) 0%, transparent 40%);
+        pointer-events: none;
+    }
+</style>
+
+
+
+
+
+
+<style>
+    :root {
+        --main-color: #ffcc00; 
+    }
+
+    /* [จุดที่แก้ไข] ปรับตำแหน่งให้ลงมา 50% ของหน้าจอ */
+    .order-ticker-wrapper {
+        position: relative; /* เปิดโหมดระบุตำแหน่ง */
+        top: 50vh; /* ขยับลงมาจากด้านบน 50% ของความสูงหน้าจอ (Viewport Height) */
+        transform: translateY(-50%); /* ดึงกลับขึ้นมาครึ่งหนึ่งของตัวเองเพื่อให้กึ่งกลางเป๊ะ */
+        
+        padding: 0 20px; /* ลด Padding บนล่างเพราะใช้ top แทนแล้ว */
+        max-width: 1100px; 
+        margin: 0 auto; /* จัดกึ่งกลางซ้าย-ขวา ไม่ให้ติดขอบเว็บ */
+        font-family: 'Kanit', sans-serif;
+        z-index: 10; /* มั่นใจว่าอยู่เหนือพื้นหลังจุดเทา */
+    }
+
+    /* ส่วนอื่นๆ คงเดิมตามที่พี่ปรับไว้สวยแล้วครับ */
+    .ticker-container {
+        background: #0d0d0d; 
+        border: 0.9px solid rgba(255, 255, 255, 0.08); 
+        border-radius: 10px; 
+        padding: 10px; 
+        overflow: hidden;
+        position: relative;
+        white-space: nowrap;
+    }
+
+    .ticker-track {
+        display: inline-flex;
+        align-items: center;
+        gap: 15px; 
+        animation: scrollContinuous 22s linear infinite;
+    }
+
+    .order-card-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 0.9px solid rgba(255, 255, 255, 0.05); 
+        border-radius: 8px; 
+        padding: 8px 14px; 
+        min-width: 260px; 
+    }
+
+    .order-img-box {
+        width: 45px; 
+        height: 45px;
+        border-radius: 6px;
+        overflow: hidden;
+        flex-shrink: 0;
+        border: 0.9px solid var(--main-color);
+    }
+    .order-img-box img { width: 100%; height: 100%; object-fit: cover; }
+
+    .order-details {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .product-name { 
+        color: #eeeeee; font-size: 13px; margin: 0; font-weight: 400;
+        max-width: 160px; overflow: hidden; text-overflow: ellipsis; 
+    }
+    .product-price { color: #3399ff; font-weight: 700; font-size: 14px; margin: 2px 0; }
+    .order-meta { color: #555; font-size: 10px; }
+
+    @keyframes scrollContinuous {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+
+    .ticker-container:hover .ticker-track {
+        animation-play-state: paused;
+    }
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="order-ticker-wrapper">
+    <div class="ticker-container">
+        <div class="ticker-track" id="ticker-track"></div>
+    </div>
+</div>
+
+<script>
+    function updateTicker() {
+        const tickerTrack = document.getElementById('ticker-track');
+        const siteHistory = JSON.parse(localStorage.getItem('site_history')) || [];
+        
+        // ถ้าไม่มีคนซื้อเลย ให้ซ่อนหรือโชว์ข้อความว่าง
+        if (siteHistory.length === 0) {
+            tickerTrack.innerHTML = `<div class="order-card-item"><div class="product-name" style="padding-left:20px;">รอรายการสั่งซื้อแรกของร้าน...</div></div>`;
+            return;
+        }
+
+        // 1. ดึงรายการล่าสุดมา (สูงสุด 10 อันพอจะได้ไม่หนักเครื่อง)
+        const latestOrders = siteHistory.slice(0, 10);
+        
+        // 2. สร้าง Template การ์ดสินค้า (ตามโครงสร้างพี่ 100%)
+        let singleSetHTML = latestOrders.map(order => `
+            <div class="order-card-item">
+                <div class="order-img-box">
+                    <img src="${order.itemImg || 'https://via.placeholder.com/50'}" alt="p">
+                </div>
+                <div class="order-details">
+                    <h3 class="product-name">${order.productName}</h3>
+                    <p class="product-price">${parseFloat(order.price).toLocaleString()}.00.-</p>
+                    <div class="order-meta">
+                        <span><i class="fa-regular fa-clock"></i> ${order.date.split(' ')[0]}</span>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+
+        // 3. ไม้ตาย: "ถมที่" 
+        // ถ้ามีรายการน้อย (เช่น 1-2 อัน) เราจะเบิ้ลไปเลย 6-10 ชุด เพื่อให้มันยาวพอที่จะไม่เห็นรอยวาร์ป
+        // แต่ถ้ามีเยอะอยู่แล้ว ก็เบิ้ลแค่ 2 ชุดมาตรฐานครับ
+        let repeatCount = latestOrders.length < 3 ? 10 : 2; 
+        let finalHTML = "";
+        for(let i=0; i < repeatCount; i++) {
+            finalHTML += singleSetHTML;
+        }
+
+        tickerTrack.innerHTML = finalHTML;
+        
+        // 4. ปรับความเร็วให้เนียน (ถ้าของน้อยให้วิ่งช้าๆ จะได้ดูพรีเมียม)
+        const duration = latestOrders.length < 3 ? 40 : 30;
+        tickerTrack.style.animationDuration = `${duration}s`;
+    }
+
+    document.addEventListener('DOMContentLoaded', updateTicker);
+</script>
+
+<style>
+    /* CSS ส่วนของพี่ 100% (ผมเติมแค่ส่วนคุมการไหล) */
+    .order-ticker-wrapper {
+        position: relative;
+        top: 6vh; 
+        transform: translateY(-50%);
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 20px;
+        font-family: 'Kanit', sans-serif;
+        z-index: 10;
+    }
+
+    .ticker-container {
+        background: #0d0d0d; 
+        border: 0.9px solid rgba(255, 255, 255, 0.08); 
+        border-radius: 10px; 
+        padding: 10px; 
+        overflow: hidden;
+        white-space: nowrap;
+        /* ป้องกันเมาส์ไปขวางการไหล */
+        pointer-events: auto;
+    }
+
+    .ticker-track {
+        display: inline-flex;
+        align-items: center;
+        gap: 15px; 
+        animation: scrollContinuous 60s linear infinite; /* ปรับเวลาให้ยาวขึ้นเพื่อความเนียน */
+        will-change: transform;
+    }
+
+    /* Animation ที่ทำให้ไม่วาร์ป */
+    @keyframes scrollContinuous {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); } /* วิ่งไปแค่ครึ่งเดียวของ HTML ที่ถมไว้ */
+    }
+
+    .order-card-item {
+        display: flex; align-items: center; gap: 12px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 0.9px solid rgba(255, 255, 255, 0.05); 
+        border-radius: 8px; padding: 8px 14px; min-width: 260px; 
+    }
+
+    .order-img-box {
+        width: 45px; height: 45px; border-radius: 6px; overflow: hidden;
+        flex-shrink: 0; border: 0.9px solid var(--main-color);
+    }
+    .order-img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .product-name { color: #eee; font-size: 13px; margin: 0; }
+    .product-price { color: #3399ff; font-weight: 700; font-size: 14px; margin: 2px 0; }
+    .order-meta { color: #555; font-size: 10px; }
+
+    /* ปรับแต่งหน้าคอม */
+    @media (min-width: 1024px) {
+        .order-ticker-wrapper {
+            top: 0 !important;
+            transform: none !important;
+            margin-top: 100px; 
+            margin-bottom: 30px;
+            padding: 0 40px;
+        }
+    }
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - HappyDXStore</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.0/css/all.css">
+    
+    <style>
+        :root {
+            --theme-color: #00fbff;
+            --bg-dark: #000000;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-dark);
+            font-family: 'Kanit', sans-serif;
+            color: #fff;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* --- ปรับระยะหน้าเว็บไม่ให้ชิดขอบจอตามสั่ง [cite: 2026-02-22] --- */
+        .site-container {
+            max-width: 1000px; 
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .title-group h2 { font-size: 22px; margin: 0; font-weight: 700; }
+        .title-group p { font-size: 13px; color: #555; margin: 2px 0 0 0; }
+
+        .btn-view-all {
+            background: #fff;
+            color: #000;
+            padding: 8px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+        .btn-view-all:hover { background: var(--theme-color); }
+
+        /* ระบบ Grid: คอม 2 / มือถือ 1 [cite: 2026-02-22] */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (min-width: 1024px) {
+            .category-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* --- ตัวการ์ดที่ยืดตามรูปภาพจริง [cite: 2026-02-22] --- */
+        .cat-card {
+            background: #0d0d0d;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 0.9px solid rgba(255, 255, 255, 0.08);
+            transition: 0.3s;
+            text-decoration: none;
+            display: block;
+            height: fit-content;
+        }
+
+        .cat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--theme-color);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        /* --- แสดงรูปภาพครบ 100% (Contain) และยืดตามความสูง [cite: 2026-02-22] --- */
+        .cat-banner {
+            width: 100%;
+            line-height: 0;
+            background: #050505;
+        }
+
+        .cat-banner img {
+            width: 100%;
+            height: auto; 
+            object-fit: contain; 
+            display: block;
+        }
+
+        /* --- แถบข้อมูลด้านล่างขนาดจิ๋ว (Compact Footer) [cite: 2026-02-22] --- */
+        .cat-info {
+            padding: 10px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 0.9px solid rgba(255,255,255,0.03);
+            background: rgba(255,255,255,0.01);
+        }
+
+        .cat-text h3 {
+            margin: 0;
+            font-size: 14px;
+            color: #fff;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .cat-text p {
+            margin: 1px 0 0 0;
+            font-size: 11px;
+            color: #444;
+        }
+
+        .status-badge {
+            font-size: 10px;
+            color: #333;
+            border: 0.9px solid #1a1a1a;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+
+
+
+<div class="site-container">
+    <div class="section-header">
+        <div class="title-group">
+            <h2 id="display-title">หมวดหมู่แนะนำ</h2>
+            <p id="display-subtitle">Recommended Categories</p>
+        </div>
+        <a href="categories.html" class="btn-view-all">ดูเพิ่มเติม <i class="fa-solid fa-chevron-right"></i></a>
+    </div>
+
+    <div id="home-display-grid" class="category-grid"></div>
+</div>
+
+<style>
+    /* --- UI: ดำสนิท / แบน / ไม่มีเส้นขาว / แถบจิ๋ว --- */
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 15px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .cat-card {
+        text-decoration: none;
+        display: block;
+        background: #000000; /* ดำสนิท */
+        border-radius: 12px;
+        overflow: hidden;
+        border: none !important; /* ไม่มีเส้นขาว */
+        transition: 0.2s ease;
+        outline: none !important;
+        -webkit-tap-highlight-color: transparent !important;
+    }
+
+    /* กดแล้วขึ้นขอบสีตามหลังบ้าน (ล้างสีแดง/ฟ้า) */
+    .cat-card:active, .cat-card:focus {
+        box-shadow: inset 0 0 0 3px var(--this-cat-color) !important;
+        outline: none !important;
+    }
+
+    .cat-banner { 
+        width: 100%; 
+        height: 150px; 
+        overflow: hidden;
+        border: none !important; 
+    }
+    
+    .cat-banner img { 
+        width: 100%; 
+        height: 100%; 
+        object-fit: cover; 
+        display: block; 
+    }
+
+    /* แถบข้อมูลใต้ภาพ (ดำสนิท / ขนาดเล็กพิเศษ) */
+    .cat-info { 
+        padding: 8px 12px; 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center;
+        background: #000000; 
+        min-height: 45px;
+    }
+
+    .cat-text { flex: 1; min-width: 0; }
+
+    .cat-text h3 { 
+        margin: 0; 
+        font-size: 0.9rem; 
+        color: #ffffff; 
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .cat-desc { 
+        display: block;
+        font-size: 10px; 
+        color: #666666; /* คำอธิบายสีเทาเข้ม */
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 180px;
+        margin-top: 1px;
+    }
+
+    .status-badge {
+        background: #111 !important; 
+        color: #fff !important;
+        padding: 2px 6px !important;
+        border-radius: 4px;
+        font-size: 8px !important;
+        font-weight: bold;
+        text-transform: uppercase;
+        border: 1px solid #333 !important;
+        margin-left: 8px;
+    }
+</style>
+
+<script>
+    function initApp() {
+        // 1. เชื่อมธีมส่วนกลาง
+        const mainColor = localStorage.getItem('main-color') || '#ff0000';
+        const bgUrl = localStorage.getItem('site-bg');
+        
+        document.documentElement.style.setProperty('--main-red', mainColor);
+        if (bgUrl) document.body.style.background = `url('${bgUrl}') center/cover fixed`;
+
+        // 2. ดึงข้อมูลหมวดหมู่
+        const categories = JSON.parse(localStorage.getItem('site_categories')) || [];
+        const allItems = JSON.parse(localStorage.getItem('site_items')) || []; 
+        const container = document.getElementById('home-display-grid');
+
+        if (!container) return;
+        if (categories.length === 0) {
+            container.innerHTML = '<p style="color:#666; text-align:center; grid-column:1/-1;">ไม่มีหมวดหมู่</p>';
+            return;
+        }
+
+        // 3. Render พร้อมดักคำอธิบายจากหลังบ้าน
+        container.innerHTML = categories.map(cat => {
+            const isEnglish = /^[A-Za-z0-9\s]+$/.test(cat.name);
+            const fakePath = isEnglish ? cat.name.toLowerCase().trim().replace(/\s+/g, '') + '1.html' : 'gg' + Math.random().toString(36).substring(2, 8) + '.html';
+            const link = `category-view.html?cat=${encodeURIComponent(cat.name)}&path=${fakePath}`;
+            const itemCount = allItems.filter(item => item.category === cat.name).length;
+            const catThemeColor = cat.color || mainColor; 
+
+            // --- จุดที่แก้ไข: ดักค่าคำอธิบายให้ครอบคลุม ---
+            // ตรวจสอบทั้ง cat.description และ cat.desc (เผื่อหลังบ้านใช้ชื่อสั้น)
+            const description = cat.description || cat.desc || "คลิกเพื่อดูรายละเอียด...";
+
+            return `
+                <a href="${link}" class="cat-card" style="--this-cat-color: ${catThemeColor};">
+                    <div class="cat-banner">
+                        <img src="${cat.img}" alt="${cat.name}">
+                    </div>
+                    <div class="cat-info">
+                        <div class="cat-text">
+                            <h3>${cat.name}</h3>
+                            <span class="cat-desc">${description}</span>
+                        </div>
+                        <div class="status-badge">
+                            ${itemCount > 0 ? 'READY' : 'EMPTY'}
+                        </div>
+                    </div>
+                </a>
+            `;
+        }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+    
+</script>
+
+
+
+<script>
+function buyProduct(name, stock) {
+    // 1. ดึงข้อมูลผู้ใช้จากเครื่อง
+    let user = JSON.parse(localStorage.getItem('current-user'));
+
+    // 2. ถ้าไม่ได้ล็อกอิน ให้เด้งไปหน้าล็อกอินก่อน
+    if (!user) {
+        alert("กรุณาล็อกอินก่อนซื้อสินค้าครับ");
+        window.location.href = "login.html"; 
+        return;
+    }
+
+    // 3. สร้างข้อมูลรายการที่ซื้อ
+    const newOrder = {
+        id: Math.floor(Math.random() * 900000) + 100000,
+        productName: name,
+        stock: stock,
+        date: new Date().toLocaleString('th-TH')
+    };
+
+    // 4. บันทึกเข้าประวัติ
+    if (!user.history) user.history = []; // ถ้ายังไม่เคยซื้อเลย ให้สร้างแถวว่างก่อน
+    user.history.unshift(newOrder); // เอาอันใหม่ไปไว้บนสุด
+
+    // 5. อัปเดตข้อมูลกลับเข้าเครื่อง
+    localStorage.setItem('current-user', JSON.stringify(user));
+
+    // 6. แจ้งเตือน และพาไปหน้าประวัติ
+    alert("ซื้อสินค้าสำเร็จ!");
+    window.location.href = "record.html";
+}
+</script>
+
+
+
+
+<div id="cny-global-wrapper" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1000000; overflow: hidden;"></div>
+
+<style>
+    .cny-item {
+        position: absolute;
+        top: -50px;
+        font-size: 24px;
+        user-select: none;
+        will-change: transform;
+        animation: cnyFall linear infinite;
+    }
+
+    @keyframes cnyFall {
+        0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+</style>
+
+<script>
+    (function initCNYSlow() {
+        // เช็คสัญญาณจากหลังบ้าน [cite: 2026-02-21]
+        if (localStorage.getItem('active_particle') !== 'cny') return;
+
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['🧧', '🏮', '🍊', '✨', '🪙', '🧧'];
+        const count = 18; // จำนวนชิ้นกำลังสวย ไม่บังเนื้อหาหน้าเว็บ
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            const size = Math.random() * 12 + 18; // ขนาด 18px - 30px
+            const left = Math.random() * 100;
+            
+            // ความช้าจัดๆ: 14 - 22 วินาทีต่อรอบ
+            const duration = Math.random() * 8 + 14; 
+            const delay = Math.random() * -20;
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 8px rgba(255, 0, 0, 0.3));
+                will-change: transform;
+                animation: cnySuperSlow ${duration}s linear infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation สำหรับตุจีน: ตกช้า + หมุนแบบนุ่มนวล */
+    @keyframes cnySuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        15% { opacity: 0.9; }
+        50% { 
+            /* ส่ายซ้ายขวาแบบเบาๆ เหมือนใบไม้ร่วง */
+            transform: translateY(50vh) rotate(180deg) translateX(-30px); 
+        }
+        85% { opacity: 0.9; }
+        100% { 
+            transform: translateY(110vh) rotate(360deg) translateX(20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+
+<script>
+    (function initHalloweenSlow() {
+        // เช็คสัญญาณจากหลังบ้าน [cite: 2026-02-21]
+        if (localStorage.getItem('active_particle') !== 'halloween') return;
+
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['🎃', '👻', '🦇', '💀', '🕸️', '👻'];
+        const count = 15; // จำนวนชิ้นน้อยๆ แต่เน้นอารมณ์หลอนๆ
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            const size = Math.random() * 15 + 20; // ขนาด 20px - 35px ใหญ่หน่อยจะได้เห็นชัดๆ
+            const left = Math.random() * 100;
+            
+            // ความช้าแบบวิญญาณลอย: 18 - 28 วินาทีต่อรอบ (ช้าที่สุดในบรรดา 3 ฤดู)
+            const duration = Math.random() * 10 + 18; 
+            const delay = Math.random() * -25;
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 10px rgba(255, 120, 0, 0.4));
+                will-change: transform;
+                animation: halloweenSuperSlow ${duration}s ease-in-out infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            // ถ้าเป็นผี 👻 ให้จางลงนิดนึงเพื่อให้ดูเหมือนวิญญาณ
+            if (p.innerText === '👻') p.style.opacity = "0.6";
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation สำหรับฮาโลวีน: เน้นความพลิ้วไหวแบบไม่สม่ำเสมอ */
+    @keyframes halloweenSuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        10% { opacity: 0.8; }
+        33% { transform: translateY(35vh) rotate(-20deg) translateX(50px); }
+        66% { transform: translateY(70vh) rotate(20deg) translateX(-50px); }
+        90% { opacity: 0.8; }
+        100% { 
+            transform: translateY(110vh) rotate(0deg) translateX(20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+
+
+<div id="xmas-global-wrapper" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1000000; overflow: hidden;"></div>
+
+<style>
+    .xmas-item {
+        position: absolute;
+        top: -50px;
+        color: #fff;
+        user-select: none;
+        will-change: transform;
+        animation: xmasFall linear infinite;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+    }
+
+    @keyframes xmasFall {
+        0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { transform: translateY(110vh) rotate(360deg) translateX(30px); opacity: 0; }
+    }
+</style>
+
+<script>
+    (function initXmasSlow() {
+        // เช็คว่าหลังบ้านเปิด Xmas ไว้หรือไม่
+        if (localStorage.getItem('active_particle') !== 'xmas') return;
+
+        // ดึง wrapper มาใช้ (ถ้าไม่มีให้สร้างใหม่)
+        let wrapper = document.getElementById('particle-wrapper');
+        if (!wrapper) {
+            wrapper = document.createElement('div');
+            wrapper.id = 'particle-wrapper';
+            wrapper.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000000; overflow:hidden;";
+            document.body.appendChild(wrapper);
+        }
+
+        const icons = ['❄️', '☃️', '🎄', '🎁', '🦌', '✨', '❄️'];
+        const count = 25; // จำนวนชิ้นกำลังดี ไม่รกตา
+
+        for (let i = 0; i < count; i++) {
+            const p = document.createElement('div');
+            p.innerText = icons[Math.floor(Math.random() * icons.length)];
+            
+            // สุ่มขนาดให้มีมิติ ใกล้/ไกล
+            const size = Math.random() * 15 + 15; 
+            const left = Math.random() * 100;
+            
+            // ปรับความช้า: 15 - 25 วินาทีต่อการตก 1 รอบ (ช้ากว่าเดิม 2 เท่า)
+            const duration = Math.random() * 10 + 15; 
+            const delay = Math.random() * -20; // ให้เริ่มตกทันทีแบบกระจายตัว
+
+            p.style.cssText = `
+                position: absolute;
+                top: -60px;
+                left: ${left}%;
+                font-size: ${size}px;
+                user-select: none;
+                opacity: 0;
+                filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
+                will-change: transform;
+                animation: xmasSuperSlow ${duration}s linear infinite;
+                animation-delay: ${delay}s;
+            `;
+
+            // ถ้าเป็นเกล็ดหิมะ ให้จางลงอีกนิดเพื่อให้ดูเนียน
+            if (p.innerText === '❄️') p.style.opacity = "0.5";
+
+            wrapper.appendChild(p);
+        }
+    })();
+</script>
+
+<style>
+    /* Animation พิเศษ: ตกช้ามาก + ส่ายเป็นคลื่นนุ่มๆ */
+    @keyframes xmasSuperSlow {
+        0% { 
+            transform: translateY(0) rotate(0deg) translateX(0); 
+            opacity: 0; 
+        }
+        10% { opacity: 0.8; }
+        50% { 
+            /* ส่ายไปทางขวา 40px ตอนกลางทาง */
+            transform: translateY(55vh) rotate(180deg) translateX(40px); 
+        }
+        90% { opacity: 0.8; }
+        100% { 
+            /* จบที่ระยะ 110vh พร้อมส่ายกลับ */
+            transform: translateY(110vh) rotate(360deg) translateX(-20px); 
+            opacity: 0; 
+        }
+    }
+</style>
+
+
+
+<style>
+    .recommended-section { 
+        max-width: 1100px; 
+        margin: 60px auto 40px; 
+        padding: 40px 20px; 
+        border-top: 1px solid rgba(255,255,255,0.08); 
+    }
+    .recom-header { display: flex; align-items: center; gap: 15px; margin-bottom: 30px; }
+    .recom-header h2 { font-size: 22px; font-weight: 500; color: var(--font-color) !important; }
+    .recom-header .line-glow { flex: 1; height: 1px; background: linear-gradient(90deg, var(--main-red), transparent); }
+    
+    /* ปรับ Grid ให้รองรับสินค้าที่มากขึ้น */
+    .recom-grid { 
+        display: grid; 
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); 
+        gap: 20px; 
+    }
+
+    .recom-item-card {
+        background-color: var(--ui-card-bg) !important;
+        border-radius: 20px; 
+        padding: 12px; 
+        position: relative; 
+        transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid rgba(255, 255, 255, 0.1) !important; 
+        overflow: hidden;
+        display: block;
+        cursor: pointer;
+        text-decoration: none !important;
+        color: var(--font-color) !important; 
+    }
+
+    .recom-item-card:hover { 
+        transform: translateY(-10px); 
+        box-shadow: 0 20px 40px -15px var(--main-red); 
+        border: 1px solid var(--main-red) !important; 
+    }
+
+    .recom-img-wrap { 
+        width: 100%; aspect-ratio: 1/1; background: rgba(0,0,0,0.03); 
+        border-radius: 15px; overflow: hidden; margin-bottom: 12px; 
+    }
+    .recom-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+    .recom-name-text { 
+        font-size: 18px; 
+        font-weight: 600; 
+        margin-bottom: 15px; 
+        display: block; 
+        color: var(--font-color) !important;
+        white-space: nowrap; 
+        overflow: hidden; 
+        text-overflow: ellipsis;
+    }
+
+    .recom-footer { display: flex; justify-content: space-between; align-items: center; }
+    
+    .recom-buy-btn {
+        background: var(--main-red) !important; 
+        color: #ffffff !important;
+        padding: 8px 18px; 
+        border-radius: 50px; 
+        font-weight: 500; 
+        font-size: 13px;
+        border: none;
+        transition: 0.3s;
+    }
+    .recom-item-card:hover .recom-buy-btn { transform: scale(1.05); filter: brightness(1.2); }
+
+    .recom-price-value { 
+        font-size: 18px; 
+        font-weight: 700; 
+        color: var(--main-red) !important;
+    }
+</style>
+
+<div class="recommended-section">
+    <div class="recom-header">
+        <i class="fa-solid fa-fire-circle-curved" style="color: var(--main-red); font-size: 24px;"></i>
+        <h2>สินค้าที่คุณอาจสนใจ</h2>
+        <div class="line-glow"></div>
+    </div>
+    <div id="recommended-list" class="recom-grid"></div>
+</div>
+
+<script>
+    (function initRecom12Items() {
+        const allItems = JSON.parse(localStorage.getItem('site_items')) || [];
+        const container = document.getElementById('recommended-list');
+        const params = new URLSearchParams(window.location.search);
+        const currentCat = params.get('cat');
+        
+        // กรองหมวดหมู่ปัจจุบันออกก่อนเพื่อดึงสินค้าหมวดอื่นมาแนะนำ
+        let pool = allItems.filter(item => item.category !== currentCat);
+        // ถ้าไม่มีหมวดอื่นเลย หรือหมวดอื่นมีน้อยเกินไป ให้เอาสินค้าทั้งหมดมาผสม
+        if (pool.length < 12) pool = allItems;
+
+        // สุ่มลำดับสินค้า (Shuffle)
+        const shuffled = pool.sort(() => 0.5 - Math.random());
+        
+        // ดึงออกมาสูงสุด 12 อัน [cite: 2026-02-25]
+        const selected = shuffled.slice(0, 12);
+
+        if (selected.length === 0) {
+            container.innerHTML = `<div style="grid-column:1/-1; text-align:center; opacity:0.3; color:var(--font-color);">ไม่มีสินค้าแนะนำในขณะนี้</div>`;
+            return;
+        }
+
+        container.innerHTML = selected.map(item => `
+            <a href="product.html?name=${encodeURIComponent(item.name)}" class="recom-item-card">
+                <div class="recom-img-wrap">
+                    <img src="${item.img || 'https://placehold.co/400'}" alt="${item.name}">
+                </div>
+                <span class="recom-name-text">${item.name}</span>
+                <div class="recom-footer">
+                    <div class="recom-buy-btn">สั่งซื้อได้เลย</div>
+                    <div class="recom-price-group">
+                        <span style="font-size:10px; color:#888; display:block; text-align:right;">ราคา</span>
+                        <span class="recom-price-value">${item.price || '0'}.-</span>
+                    </div>
+                </div>
+            </a>
+        `).join('');
+    })();
+</script>
+
+
+
+
+
+
+
+<div id="unified-ticker-section" style="position: relative; transform: translateY(-40px); z-index: 1000; font-family: 'Kanit', sans-serif;">
+    
+    <div class="theme-divider">
+        <span class="divider-line"></span>
+        <span class="divider-text"><i class="fa-light fa-sparkles"></i> LIVE UPDATES</span>
+        <span class="divider-line"></span>
+    </div>
+
+    <div class="ticker-wrapper">
+        <div class="ticker-container">
+            <div class="ticker-track" id="ticker-track"></div>
+        </div>
+    </div>
+
+    <div class="review-header-box" style="max-width: 1100px; margin: 12px auto 6px; padding: 0 25px; display: flex; align-items: baseline; gap: 10px;">
+        <div style="color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-light fa-comment-lines" style="color: var(--main-color);"></i> รีวิวล่าสุด
+        </div>
+        <div style="color: #555; font-size: 10px;">รีวิวจากความเป็นจริงลูกค้า</div>
+    </div>
+
+    <div class="ticker-wrapper">
+        <div class="ticker-container" style="border-color: rgba(255,255,255,0.05) !important;">
+            <div class="ticker-track" id="review-track"></div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root { --main-color: #ffcc00; }
+    
+    /* สไตล์เส้นแบ่งแบ่งโซน [cite: 2026-02-25] */
+    .theme-divider {
+        max-width: 1100px;
+        margin: 0 auto 15px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 0 20px;
+    }
+    .divider-line {
+        height: 1px;
+        flex-grow: 1;
+        background: linear-gradient(90deg, transparent, var(--main-color), transparent);
+        opacity: 0.3;
+    }
+    .divider-text {
+        color: var(--main-color);
+        font-size: 10px;
+        letter-spacing: 2px;
+        font-weight: 700;
+        opacity: 0.8;
+        white-space: nowrap;
+    }
+
+    .ticker-wrapper { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+    
+    .ticker-container {
+        background: #080808; /* ปรับให้ดำสนิทกว่าเดิมเพื่อลบแถบสีเทา */
+        border: 1px solid rgba(255, 255, 255, 0.08); 
+        border-radius: 12px; 
+        padding: 10px; 
+        overflow: hidden;
+        white-space: nowrap;
+        display: flex;
+    }
+
+    /* วิ่งไว 15s [cite: 2026-02-21] */
+    .ticker-track {
+        display: inline-flex;
+        align-items: center;
+        gap: 15px; 
+        animation: scrollContinuous 15s linear infinite;
+        will-change: transform;
+    }
+
+    .order-card-item, .review-card-item {
+        display: flex; align-items: center; gap: 12px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05); 
+        border-radius: 8px; padding: 8px 14px; min-width: 270px; 
+    }
+
+    .order-img-box {
+        width: 42px; height: 42px; border-radius: 6px; overflow: hidden;
+        border: 1px solid var(--main-color); flex-shrink: 0;
+    }
+    .order-img-box img { width: 100%; height: 100%; object-fit: cover; }
+    .round-logo { border-radius: 50% !important; }
+
+    .product-name { color: #eee; font-size: 13px; margin: 0; }
+    .theme-text { color: var(--main-color); font-weight: 700; }
+    .order-meta { color: #444; font-size: 10px; }
+
+    @keyframes scrollContinuous {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); } 
+    }
+    .ticker-container:hover .ticker-track { animation-play-state: paused; }
+</style>
+
+<script>
+    function loadUnifiedTickers() {
+        const mc = localStorage.getItem('main-color') || '#ffcc00';
+        document.documentElement.style.setProperty('--main-color', mc);
+        const logo = localStorage.getItem('site-logo') || 'https://via.placeholder.com/50';
+
+        // รายการสั่งซื้อ        
+        const oTrack = document.getElementById('ticker-track');
+        const orders = JSON.parse(localStorage.getItem('site_history')) || [];
+        const oH = orders.length > 0 ? orders.slice(0, 10).map(o => `
+            <div class="order-card-item">
+                <div class="order-img-box"><img src="${o.itemImg || logo}"></div>
+                <div class="order-details">
+                    <h3 class="product-name">${o.productName}</h3>
+                    <p class="product-name theme-text">${parseFloat(o.price).toLocaleString()}.00.-</p>
+                    <div class="order-meta"><i class="fa-light fa-clock"></i> ${o.date}</div>
+                </div>
+            </div>`).join('') : '<div style="color:#444; padding:10px;">รอรายการล่าสุด...</div>';
+        oTrack.innerHTML = oH + (orders.length > 0 ? oH : '');
+
+       
+        const rTrack = document.getElementById('review-track');
+        const reviews = JSON.parse(localStorage.getItem('site_reviews')) || [];
+        const rH = reviews.length > 0 ? reviews.slice(0, 10).map(r => `
+            <div class="review-card-item">
+                <div class="order-img-box round-logo"><img src="${logo}"></div>
+                <div class="order-details">
+                    <h3 class="product-name theme-text">${r.username} <span>${'★'.repeat(r.stars)}</span></h3>
+                    <p class="product-name" style="font-size:11px; color:#aaa;">"${r.message}"</p>
+                    <div class="order-meta"><i class="fa-light fa-clock"></i> ${r.date}</div>
+                </div>
+            </div>`).join('') : '<div style="color:#444; padding:10px;">รอรีวิวล่าสุด...</div>';
+        rTrack.innerHTML = rH + (reviews.length > 0 ? rH : '');
+    }
+    document.addEventListener('DOMContentLoaded', loadUnifiedTickers);
+</script>
+
+
+
+
+
+
+
+
+
+<footer class="main-footer">
+    <div class="footer-content">
+        <div class="footer-brand">
+            <img id="footer-site-logo" src="YOUR_LOGO_URL" alt="Logo" class="footer-logo floating-logo">
+            
+            <h2 id="footer-site-name" class="brand-name">VAZOV</h2>
+            <p id="footer-site-desc" class="brand-slogan">VAZOV บริการขายไอดีเกมราคาถูก</p>
+        </div>
+
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h3 class="col-title">เมนูหลัก</h3>
+                <ul class="footer-links">
+                    <li><a href="home.html"><i class="fa-solid fa-house"></i> หน้าหลัก</a></li>
+                    <li><a href="categories.html"><i class="fa-solid fa-store"></i> ร้านค้า</a></li>
+                    <li><a href="top-up.html"><i class="fa-solid fa-wallet"></i> เติมเงิน</a></li>
+                    <li><a href="review.html"><i class="fa-solid fa-star"></i> รีวิว</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3 class="col-title">ประวัติต่างๆ</h3>
+                <ul class="footer-links">
+                    <li><a href="record.html"><i class="fa-solid fa-cart-history"></i> ประวัติการสั่งซื้อ</a></li>
+                </ul>
+            </div>
+
+           <div class="footer-col youtube-col">
+    <div class="youtube-widget">
+        <div class="yt-header">
+            <i class="fa-brands fa-youtube"></i>
+            <span>YOUTUBE</span>
+        </div>
+        
+        <div class="yt-body">
+            <a href="https://youtu.be/qnAkgs4oEQg?si=YpvrfKp8hwPUWqFM" target="_blank" class="yt-single-display" style="background-image: url('ใส่ลิงก์รูปปกตรงนี้');">
+                <div class="play-overlay">
+                    <i class="fa-solid fa-play"></i>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+/* สไตล์กล่อง YouTube แบบตัวเดียวเน้นๆ [cite: 2026-02-25] */
+.youtube-widget { 
+    background: #111; 
+    border-radius: 12px; 
+    overflow: hidden; 
+    border: 1px solid rgba(255, 255, 255, 0.1); 
+    width: 100%; 
+    max-width: 300px; /* ปรับขนาดความกว้างได้ตรงนี้ */
+}
+
+.yt-header { 
+    background: #ff0000; 
+    color: #fff; 
+    padding: 8px; 
+    font-size: 11px; 
+    font-weight: 600; 
+    text-align: center; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 6px;
+    letter-spacing: 1px;
+}
+
+.yt-body { 
+    padding: 10px; 
+}
+
+.yt-single-display { 
+    width: 100%; 
+    aspect-ratio: 16/9; /* สัดส่วนหน้าจอวิดีโอ */
+    background-size: cover; 
+    background-position: center; 
+    border-radius: 8px; 
+    display: block; 
+    position: relative; 
+    transition: transform 0.3s ease;
+    text-decoration: none;
+}
+
+.yt-single-display:hover { 
+    transform: scale(1.02); 
+}
+
+/* เอฟเฟกต์ปุ่ม Play กลางภาพ */
+.play-overlay { 
+    position: absolute; 
+    inset: 0; 
+    background: rgba(0,0,0,0.2); 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    color: #fff; 
+    font-size: 35px; 
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.yt-single-display:hover .play-overlay { 
+    background: rgba(255, 0, 0, 0.4); 
+}
+</style>
+
+    <div class="footer-bottom">
+        <p>© <span id="current-year"></span> <span id="footer-credit-name">VAZOV</span>, All right reserved.</p>
+        <div class="dev-credits">
+            <i class="fa-solid fa-gear"></i> 
+            <a href="https://discord.gg/s9ajjq9Gf" target="_blank" class="ris-studio">Ris Studio. ติดต่อเจ้าของร้านไม่ได้ / แจ้งปัญหาร้านค้าโกง</a>
+        </div>
+    </div>
+</footer>
+
+<style>
+/* --- CSS จัดกึ่งกลาง 100% และสไตล์พรีเมียม --- */
+.main-footer { 
+    background-color: #0d0d0d; padding: 60px 20px 30px; 
+    font-family: 'Kanit', sans-serif; color: #fff; 
+    border-top: 1px solid rgba(255,255,255,0.05); 
+}
+.footer-content { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+.footer-brand { margin-bottom: 50px; text-align: center; cursor: default; }
+.brand-name { font-size: 26px; margin: 10px 0 0; letter-spacing: 2px; font-weight: 600; }
+.brand-slogan { font-size: 14px; opacity: 0.7; margin-top: 5px; }
+
+/* โลโก้ขยับขึ้นลง */
+.footer-logo { width: 110px; filter: none; margin-bottom: 5px; }
+.floating-logo { animation: floating 3s ease-in-out infinite; }
+@keyframes floating { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-15px); } }
+
+/* Grid Layout จัดกึ่งกลาง */
+.footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; width: 100%; margin-top: 20px; }
+.footer-col { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.col-title { font-size: 18px; font-weight: 500; margin-bottom: 20px; color: var(--main-red, #ff0000); }
+.footer-links { list-style: none; padding: 0; }
+.footer-links a { text-decoration: none; color: #fff; opacity: 0.8; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.footer-links a:hover { opacity: 1; color: var(--main-red, #ff0000); transform: translateY(-3px); }
+
+/* YouTube Widget Style */
+.youtube-widget { background: #1a1a1a; border-radius: 12px; overflow: hidden; width: 100%; max-width: 300px; border: 1px solid #333; }
+.yt-header { background: #ff0000; padding: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
+.yt-body { padding: 15px; }
+.yt-profile { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; text-align: left; }
+.yt-profile img { width: 45px; height: 45px; border-radius: 50%; border: 2px solid #ff0000; object-fit: cover; }
+.yt-info strong { display: block; font-size: 14px; }
+.sub-btn { display: inline-block; background: #ff0000; color: #fff; text-decoration: none; font-size: 10px; padding: 3px 8px; border-radius: 4px; margin-top: 4px; font-weight: 600; }
+
+/* YouTube Slider เลื่อนอัตโนมัติ */
+.yt-slider { width: 100%; overflow: hidden; border-radius: 8px; background: #000; }
+.yt-track { display: flex; width: max-content; animation: slideYT 12s linear infinite; }
+.yt-card { width: 110px; height: 62px; background-size: cover; background-position: center; margin: 5px; border-radius: 4px; flex-shrink: 0; position: relative; display: block; }
+.play-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; opacity: 0; transition: 0.3s; color: #fff; }
+.yt-card:hover .play-overlay { opacity: 1; background: rgba(255,0,0,0.5); }
+@keyframes slideYT { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+/* Credits - Ris Studio เป็นสีขาว */
+.footer-bottom { margin-top: 60px; padding-top: 25px; border-top: 1px solid rgba(255,255,255,0.05); text-align: center; width: 100%; font-size: 13px; opacity: 0.6; }
+.ris-studio { color: #ffffff !important; text-decoration: none; font-weight: 500; transition: 0.3s; }
+.ris-studio:hover { color: var(--main-red, #ff0000) !important; text-decoration: underline; }
+
+@media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+/* ฟังก์ชันเชื่อมต่อกับหน้า setting.html */
+function syncFooterSettings() {
+    const siteName = localStorage.getItem('site-name') || 'VAZOV';
+    const siteDesc = localStorage.getItem('site-desc') || 'VAZOV บริการขายไอดีเกมราคาถูก';
+    const siteLogo = localStorage.getItem('site-logo');
+    const mainColor = localStorage.getItem('main-color') || '#ff0000';
+
+    // อัปเดตข้อความ (ดึงจาก LocalStorage)
+    document.getElementById('footer-site-name').innerText = siteName;
+    document.getElementById('footer-site-desc').innerText = siteDesc;
+    document.getElementById('footer-credit-name').innerText = siteName;
+    document.getElementById('current-year').innerText = new Date().getFullYear();
+
+    // อัปเดตโลโก้ถ้ามีการตั้งค่าไว้
+    if (siteLogo) { document.getElementById('footer-site-logo').src = siteLogo; }
+    
+    // อัปเดตสีหลักของเว็บ
+    document.documentElement.style.setProperty('--main-red', mainColor);
+}
+
+document.addEventListener('DOMContentLoaded', syncFooterSettings);
+</script>
+
+
+
+
+
+
+
+  
+</body>
+</html>
+
+

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top-up Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.0/css/all.css">
+    
+    <style>
+        :root { 
+            --theme-color: #ff0000; 
+            --bg-dark: #000000; 
+            --cancel-gray: #747d8c;
+        }
+        body { margin: 0; background: var(--bg-dark); font-family: 'Kanit', sans-serif; color: #fff; min-height: 100vh; transition: 0.3s; }
+
+        .admin-nav-container { max-width: 600px; margin: 20px auto; padding: 0 20px; }
+        
+        /* ปุ่มย้อนกลับ */
+        .btn-back-link { 
+            color: var(--theme-color); 
+            text-decoration: none; font-size: 13px; margin-bottom: 15px; 
+            display: inline-flex; align-items: center; gap: 5px; opacity: 0.7; transition: 0.3s; 
+        }
+
+        .header-box-mini { 
+            border: 1px solid var(--theme-color); border-radius: 15px; 
+            padding: 20px; display: flex; align-items: center; gap: 15px; 
+            background: rgba(255,255,255,0.02); margin-bottom: 15px; 
+        }
+
+        /* --- แถบเปลี่ยนหน้า (Tab Switcher) --- */
+        .tab-switcher {
+            display: flex; background: #111; border-radius: 12px;
+            padding: 5px; margin-bottom: 25px; position: relative;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .tab-btn {
+            flex: 1; text-align: center; padding: 12px; z-index: 2;
+            cursor: pointer; transition: 0.3s; font-weight: 500; font-size: 14px;
+            color: #666;
+        }
+        .tab-btn.active { color: #000; }
+        
+        /* ตัวเลื่อนสีธีม (Indicator) */
+        .tab-indicator {
+            position: absolute; top: 5px; left: 5px;
+            width: calc(50% - 5px); height: calc(100% - 10px);
+            background: var(--theme-color); border-radius: 8px;
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 1;
+        }
+        .tab-switcher.pos-2 .tab-indicator { transform: translateX(100%); }
+
+        /* Content Area */
+        .content-section { display: none; animation: fadeIn 0.4s ease; }
+        .content-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Card Style */
+        .config-card {
+            background: #050a0a; border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px; border-radius: 20px; margin-bottom: 15px;
+            transition: 0.4s;
+        }
+        .config-card.enabled { 
+            border-color: var(--theme-color); 
+            background: color-mix(in srgb, var(--theme-color) 10%, #000); 
+        }
+
+        /* Input Style */
+        .input-group { margin-top: 15px; }
+        .input-group label { display: block; font-size: 12px; margin-bottom: 8px; opacity: 0.6; }
+        .rex-input {
+            width: 100%; background: #000; border: 1px solid #333;
+            padding: 12px; border-radius: 10px; color: #fff; font-family: 'Kanit';
+            box-sizing: border-box; outline: none; transition: 0.3s;
+        }
+        .rex-input:focus { border-color: var(--theme-color); }
+
+        /* Switch */
+        .rex-switch {
+            position: relative; width: 50px; height: 26px;
+            background: #222; border-radius: 30px; cursor: pointer; transition: 0.4s;
+        }
+        .rex-switch::after {
+            content: ''; position: absolute; width: 20px; height: 20px;
+            background: #fff; border-radius: 50%; top: 3px; left: 3px; transition: 0.4s;
+        }
+        .rex-switch.on { background: var(--theme-color); }
+        .rex-switch.on::after { left: 27px; }
+
+        .btn-save-main {
+            width: 100%; background: #151515; color: #fff; border: 1.5px solid #333;
+            padding: 18px; border-radius: 12px; font-weight: 700; cursor: pointer;
+            margin-top: 20px; transition: 0.3s; font-family: 'Kanit';
+        }
+        .btn-save-main:hover { border-color: var(--theme-color); }
+
+        /* --- POP-UP STANDARD 450PX --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85); display: none;
+            justify-content: center; align-items: center; z-index: 9999;
+        }
+        .modal-card {
+            background: #fff; padding: 40px; border-radius: 15px; text-align: center;
+            width: 450px; box-sizing: border-box;
+        }
+        .success-checkmark { width: 80px; height: 80px; margin: 0 auto 10px; position: relative; }
+        .check-icon { width: 80px; height: 80px; border-radius: 50%; border: 4px solid rgba(0,0,0,0.05); position: relative; }
+        .check-icon::after {
+            content: ''; position: absolute; inset: -4px; border-radius: 50%;
+            border: 4px solid var(--theme-color); border-left-color: transparent; border-bottom-color: transparent;
+            animation: rotC 0.6s ease-out forwards;
+        }
+        @keyframes rotC { 100% { transform: rotate(315deg); } }
+        .line { height: 5px; background: var(--theme-color); position: absolute; z-index: 10; }
+        .line.tip { width: 25px; left: 14px; top: 46px; transform: rotate(45deg); }
+        .line.long { width: 47px; right: 8px; top: 38px; transform: rotate(-45deg); }
+    </style>
+</head>
+<body>
+
+    <div class="admin-nav-container">
+        <a href="admin.html" class="btn-back-link"><i class="fa-light fa-arrow-left-long"></i> กลับไปหน้าจัดการ</a>
+
+        <div class="header-box-mini">
+            <div style="background:var(--theme-color); width:40px; height:40px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#000;">
+                <i class="fa-light fa-wallet"></i>
+            </div>
+            <div>
+                <h2 style="margin:0; font-size: 18px;">ตั้งค่าระบบเติมเงิน</h2>
+                <p style="margin:0; font-size:11px; opacity: 0.6;">จัดการซองอั่งเปาและระบบตรวจสอบสลิป</p>
+            </div>
+        </div>
+
+        <div class="tab-switcher" id="mainTab">
+            <div class="tab-indicator"></div>
+            <div class="tab-btn active" onclick="changeTab(1)">ซองอั่งเปา</div>
+            <div class="tab-btn" onclick="changeTab(2)">เช็คสลิป</div>
+        </div>
+
+        <div id="section-1" class="content-section active">
+            <div class="config-card" id="card-gift">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span style="font-size:24px;">🧧</span>
+                        <span>รับเงินผ่านซองอั่งเปา (Auto)</span>
+                    </div>
+                    <div class="rex-switch" id="sw-gift" onclick="toggleStatus('gift')"></div>
+                </div>
+                <div class="input-group">
+                    <label>เบอร์โทรศัพท์วอลเล็ต (สำหรับรับเงิน)</label>
+                    <input type="text" id="wallet-phone" class="rex-input" placeholder="080xxxxxxx" maxlength="10">
+                </div>
+            </div>
+            <p style="font-size:11px; opacity: 0.5; padding: 0 10px;">* ระบบจะเปิดซองอัตโนมัติทันทีเมื่อมีคนส่งลิ้งค์ในหน้าเติมเงิน</p>
+        </div>
+
+        <div id="section-2" class="content-section">
+            <div class="config-card" id="card-slip">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span style="font-size:24px;">📸</span>
+                        <span>ระบบตรวจสอบสลิป (QR Scan)</span>
+                    </div>
+                    <div class="rex-switch" id="sw-slip" onclick="toggleStatus('slip')"></div>
+                </div>
+                <div class="input-group">
+                    <label>API Key / Config สำหรับเช็คสลิป</label>
+                    <input type="password" class="rex-input" value="xxxxxxxxxxxxxxxx">
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-save-main" onclick="saveTopupConfig()">บันทึกการตั้งค่าถาวร</button>
+    </div>
+
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-card">
+            <div class="success-checkmark">
+                <div class="check-icon"><span class="line tip"></span><span class="line long"></span></div>
+            </div>
+            <h2 style="color:#222; margin-bottom:5px;">สำเร็จ</h2>
+            <p style="color:#666; margin-bottom:5px;">บันทึกสถานะระบบเติมเงินแล้ว</p>
+        </div>
+    </div>
+
+    <script>
+        // โหลดค่าสีและข้อมูล
+        function init() {
+            const mc = localStorage.getItem('main-color') || '#ff0000';
+            document.documentElement.style.setProperty('--theme-color', mc);
+
+            // โหลดสถานะที่เคยเซฟไว้
+            if(localStorage.getItem('sw_gift') === 'true') toggleStatus('gift', true);
+            if(localStorage.getItem('sw_slip') === 'true') toggleStatus('slip', true);
+            document.getElementById('wallet-phone').value = localStorage.getItem('wallet_num') || '';
+        }
+
+        function changeTab(num) {
+            const switcher = document.getElementById('mainTab');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            
+            if(num === 1) {
+                switcher.classList.remove('pos-2');
+                document.getElementById('section-1').classList.add('active');
+            } else {
+                switcher.classList.add('pos-2');
+                document.getElementById('section-2').classList.add('active');
+            }
+            document.querySelectorAll('.tab-btn')[num-1].classList.add('active');
+        }
+
+        function toggleStatus(type, force = null) {
+            const sw = document.getElementById('sw-' + type);
+            const card = document.getElementById('card-' + type);
+            const isNowOn = force !== null ? force : !sw.classList.contains('on');
+
+            if(isNowOn) {
+                sw.classList.add('on');
+                card.classList.add('enabled');
+            } else {
+                sw.classList.remove('on');
+                card.classList.remove('enabled');
+            }
+        }
+
+        function saveTopupConfig() {
+            const giftOn = document.getElementById('sw-gift').classList.contains('on');
+            const slipOn = document.getElementById('sw-slip').classList.contains('on');
+            const phone = document.getElementById('wallet-phone').value;
+
+            localStorage.setItem('sw_gift', giftOn);
+            localStorage.setItem('sw_slip', slipOn);
+            localStorage.setItem('wallet_num', phone);
+
+            document.getElementById('successModal').style.display = 'flex';
+            setTimeout(() => { location.reload(); }, 2000);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

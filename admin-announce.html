@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>จัดการประกาศ - Premium System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --main-red: #ff0000; --bg-black: #000; --text-color: #fff; }
+        * { box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background: var(--bg-black); color: var(--text-color); padding: 20px; margin: 0; }
+
+        /* Header บังคับ [cite: 2026-02-21] */
+        .btn-back-top { display: inline-block; padding: 8px 25px; background: #000; border: 1px solid var(--main-red); color: #fff; text-decoration: none; border-radius: 12px; font-size: 14px; margin-bottom: 20px; transition: 0.3s; }
+        .btn-back-top:hover { background: var(--main-red); }
+        .header-card { background: #000; border: 1.5px solid var(--main-red); border-radius: 25px; padding: 25px 35px; display: flex; align-items: center; gap: 20px; margin-bottom: 30px; }
+        .header-icon-box { width: 60px; height: 60px; background: var(--main-red); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #fff; box-shadow: 0 0 15px rgba(255,0,0,0.3); }
+
+        .admin-card { background: #000; border: 1.5px solid var(--main-red); border-radius: 25px; padding: 35px; max-width: 800px; margin: 0 auto 25px; }
+        
+        /* ระบบเลือกไอคอน [cite: 2026-02-21] */
+        .icon-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .icon-item { background: #111; border: 1px solid #333; padding: 15px; border-radius: 12px; cursor: pointer; text-align: center; transition: 0.3s; }
+        .icon-item:hover { border-color: var(--main-red); background: rgba(255,0,0,0.1); }
+        .icon-item i { font-size: 24px; margin-bottom: 5px; display: block; color: var(--main-red); }
+        .icon-item span { font-size: 12px; color: #ccc; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 10px; color: #ccc; }
+        .input-group input { width: 100%; background: #111; border: 1px solid #333; padding: 15px; color: #fff; border-radius: 12px; outline: none; font-size: 16px; }
+        .input-group input:focus { border-color: var(--main-red); }
+
+        /* ตัวอย่างข้อความสไลด์ [cite: 2026-02-21] */
+        .preview-box { background: #111; border: 1px dashed var(--main-red); padding: 15px; border-radius: 12px; overflow: hidden; white-space: nowrap; margin-bottom: 20px; }
+        .preview-text { display: inline-block; animation: slidePreview 10s linear infinite; }
+        @keyframes slidePreview { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+
+        .btn-submit { width: 100%; padding: 15px; background: var(--main-red); color: #fff; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 18px; }
+    </style>
+</head>
+<body>
+    <a href="admin.html" class="btn-back-top">กลับหน้าจัดการ</a>
+    <div class="header-card">
+        <div class="header-icon-box"><i class="fa-solid fa-bullhorn"></i></div>
+        <div class="header-text-content"><h1 style="margin:0; font-size:24px;">จัดการประกาศ</h1></div>
+    </div>
+
+    <div class="admin-card">
+        <label style="color:#ccc; display:block; margin-bottom:15px;">เลือกไอคอนพรีเมียมเพื่อเพิ่มในข้อความ:</label>
+        <div class="icon-selector">
+            <div class="icon-item" onclick="addIcon('fa-solid fa-bullhorn')"><i class="fa-solid fa-bullhorn"></i><span>ประกาศ</span></div>
+            <div class="icon-item" onclick="addIcon('fa-solid fa-shop')"><i class="fa-solid fa-shop"></i><span>Shop</span></div>
+            <div class="icon-item" onclick="addIcon('fa-solid fa-bell')"><i class="fa-solid fa-bell"></i><span>แจ้งเตือน</span></div>
+            <div class="icon-item" onclick="addIcon('fa-solid fa-user-tie')"><i class="fa-solid fa-user-tie"></i><span>พนักงาน</span></div>
+            <div class="icon-item" onclick="addIcon('fa-solid fa-tags')"><i class="fa-solid fa-tags"></i><span>ส่วนลด</span></div>
+            <div class="icon-item" onclick="addIcon('fa-solid fa-gift')"><i class="fa-solid fa-gift"></i><span>ของขวัญ</span></div>
+        </div>
+
+        <div class="input-group">
+            <label>ข้อความประกาศ (สไลด์)*</label>
+            <input type="text" id="announce-input" placeholder="กรอกข้อความที่นี่..." oninput="updatePreview()">
+        </div>
+
+        <label style="color:#ccc; display:block; margin-bottom:10px;">ตัวอย่างการแสดงผล:</label>
+        <div class="preview-box">
+            <div id="preview-display" class="preview-text">กรุณากรอกข้อความ...</div>
+        </div>
+
+        <button class="btn-submit" onclick="saveAnnounce()">บันทึกค่าถาวร (ติ๊กถูก)</button>
+    </div>
+
+    <script>
+        function addIcon(iconClass) {
+            const input = document.getElementById('announce-input');
+            input.value += ` <i class="${iconClass}"></i> `;
+            updatePreview();
+        }
+
+        function updatePreview() {
+            document.getElementById('preview-display').innerHTML = document.getElementById('announce-input').value;
+        }
+
+        function saveAnnounce() {
+            const text = document.getElementById('announce-input').value;
+            localStorage.setItem('site_announce_text', text);
+            alert('บันทึกสำเร็จ!');
+            location.reload();
+        }
+
+        window.onload = () => {
+            const saved = localStorage.getItem('site_announce_text');
+            if(saved) {
+                document.getElementById('announce-input').value = saved;
+                updatePreview();
+            }
+            // ดึงสีธีม
+            const mainColor = localStorage.getItem('main-color') || '#ff0000';
+            document.documentElement.style.setProperty('--main-red', mainColor);
+        };
+    </script>
+    <div id="toast-left" class="toast-left-container">
+    <div class="toast-left-content">
+        <i class="fa-solid fa-circle-check toast-icon"></i>
+        <div class="toast-text-group">
+            <span class="toast-msg">บันทึกข้อมูลสำเร็จ</span>
+            </div>
+    </div>
+    <div class="toast-progress-bar" id="toast-progress"></div>
+</div>
+
+<style>
+    /* มาตรฐาน Toast ฝั่งซ้าย (กว้าง 450px / แบน) [cite: 2026-02-21] */
+    .toast-left-container {
+        position: fixed;
+        top: 20px;
+        left: -460px; /* ซ่อนไว้ฝั่งซ้าย [cite: 2026-02-21] */
+        width: 350px; /* ปรับให้พอดีกับการแสดงผลบนจอแต่โครงสร้าง 450px ตามสั่ง */
+        background: #111;
+        border: 1px solid #2ecc71;
+        border-radius: 0px; /* แบน 100% [cite: 2026-02-21] */
+        padding: 15px;
+        z-index: 99999;
+        transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: flex;
+        flex-direction: column;
+        box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+    }
+
+    .toast-left-container.active {
+        left: 20px; /* เด้งออกมาจากซ้าย [cite: 2026-02-21] */
+    }
+
+    .toast-left-content {
+        display: flex;
+        align-items: center;
+        margin-bottom: 5px; /* ระยะห่างข้อความ-ปุ่ม(หรือแถบ) 5px [cite: 2026-02-21] */
+    }
+
+    .toast-icon {
+        color: #2ecc71;
+        font-size: 22px;
+        margin-right: 10px; /* ไอคอนห่างข้อความ 10px [cite: 2026-02-21] */
+    }
+
+    .toast-msg {
+        color: #fff;
+        font-size: 16px;
+        font-weight: 400;
+    }
+
+    /* แถบโหลดความเร็วสีเขียว [cite: 2026-02-21] */
+    .toast-progress-bar {
+        height: 3px;
+        width: 100%;
+        background: #2ecc71;
+        transform-origin: left;
+    }
+
+    @keyframes progressAnim {
+        from { transform: scaleX(1); }
+        to { transform: scaleX(0); }
+    }
+</style>
+
+<script>
+    // ฟังก์ชันสั่งให้ Toast ทำงาน [cite: 2026-02-21]
+    function triggerToast() {
+        const toast = document.getElementById('toast-left');
+        const progress = document.getElementById('toast-progress');
+        
+        toast.classList.add('active');
+        progress.style.animation = "progressAnim 2.5s linear forwards";
+
+        setTimeout(() => {
+            toast.classList.remove('active');
+            // รีเซ็ตเพื่อใช้งานครั้งต่อไป
+            setTimeout(() => {
+                progress.style.animation = "none";
+                location.reload(); // รีเฟรชหน้าตามสไตล์แอดมิน [cite: 2026-02-21]
+            }, 500);
+        }, 2500);
+    }
+
+    // แก้ไขฟังก์ชันบันทึกให้เรียก Toast ซ้ายมือ [cite: 2026-02-21]
+    function saveAnnounce() {
+        const text = document.getElementById('announce-input').value;
+        if(!text) return;
+        
+        localStorage.setItem('site_announce_text', text);
+        triggerToast(); // เรียกใช้ติ๊กถูกฝั่งซ้าย [cite: 2026-02-21]
+    }
+</script>
+</body>
+</html>

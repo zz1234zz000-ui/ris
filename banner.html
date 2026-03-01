@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>จัดการแบนเนอร์ - Premium System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://site-assets.fontawesome.com/releases/v6.5.0/css/all.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        :root {
+            --main-red: #ff0000;
+            --text-color: #ffffff;
+            --bg-black: #000000;
+            --card-bg: #000000;
+            --border-red: rgba(255, 0, 0, 0.5);
+            --border-gray: rgba(255, 255, 255, 0.1); /* สีเทาสำหรับขอบช่องอัปโหลด */
+            --font-family: 'Kanit', sans-serif;
+        }
+
+        * { box-sizing: border-box; font-family: var(--font-family); transition: all 0.3s ease; }
+        body { background-color: var(--bg-black); color: var(--text-color); margin: 0; padding: 20px; }
+
+        .btn-back-top {
+            display: inline-block; padding: 8px 25px; background: #000; border: 1px solid var(--main-red);
+            color: #fff; text-decoration: none; border-radius: 12px; font-size: 13px; margin-bottom: 20px;
+        }
+        .btn-back-top:hover { background: var(--main-red); }
+
+        .header-card {
+            background: var(--card-bg); border: 1px solid var(--border-red); border-radius: 20px;
+            padding: 20px 30px; display: flex; align-items: center; gap: 20px; margin-bottom: 30px;
+        }
+        .header-icon-box {
+            width: 55px; height: 55px; background: var(--main-red); border-radius: 15px;
+            display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff;
+            box-shadow: 0 5px 15px rgba(255, 0, 0, 0.3);
+        }
+
+        .admin-card {
+            background: var(--card-bg); border: 1px solid var(--border-red); border-radius: 20px;
+            padding: 30px; max-width: 800px; margin: 0 auto 25px; text-align: center;
+        }
+
+        /* --- [NEW] LUXURY UPLOAD AREA (เส้นขอบสีเทา) --- */
+        .upload-area {
+            width: 100%; height: 180px; background: rgba(255,255,255,0.02);
+            border: 2px dashed var(--border-gray); /* ขอบสีเทาตามสั่ง */
+            border-radius: 18px; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center; cursor: pointer; 
+            margin-bottom: 15px; overflow: hidden; position: relative;
+        }
+        .upload-area:hover { 
+            border-color: var(--main-red); 
+            background: rgba(255,0,0,0.02); 
+            transform: scale(1.01);
+        }
+        .upload-area img { width: 100%; height: 100%; object-fit: contain; z-index: 2; }
+        
+        .upload-placeholder { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+        .upload-placeholder i { font-size: 45px; color: #444; } /* ไอคอนสีเทาเข้ม */
+        .upload-placeholder span { font-size: 14px; color: #666; font-weight: 300; }
+        
+        .upload-area:hover .upload-placeholder i { color: var(--main-red); filter: drop-shadow(0 0 8px var(--main-red)); }
+        .upload-area:hover .upload-placeholder span { color: #fff; }
+
+        .input-group { text-align: left; margin-bottom: 15px; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 13px; color: #666; }
+        .input-group input {
+            width: 100%; background: #080808; border: 1px solid var(--border-gray); padding: 14px;
+            color: #fff; border-radius: 12px; outline: none;
+        }
+        .input-group input:focus { border-color: var(--main-red); background: #000; }
+
+        .btn-submit-red {
+            width: 100%; padding: 16px; background: var(--main-red); color: #fff; border: none;
+            border-radius: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 15px rgba(255,0,0,0.2);
+        }
+        .btn-submit-red:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+        .banner-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .banner-table th { border-bottom: 1px solid var(--border-red); padding: 15px; font-size: 13px; color: #666; font-weight: 400; text-transform: uppercase; }
+        .banner-table td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); text-align: center; }
+        .img-thumb { height: 50px; border-radius: 8px; border: 1px solid #222; }
+
+        /* MODAL มาตรฐาน 450px แบน */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); backdrop-filter: blur(10px);
+            display: none; align-items: center; justify-content: center; z-index: 9999;
+        }
+        .modal-card {
+            width: 450px; background: #000; border: 1px solid var(--border-red);
+            border-radius: 5px; padding: 25px; text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="admin.html" class="btn-back-top"><i class="fa-light fa-arrow-left"></i> ย้อนกลับ</a>
+    
+    <div class="header-card">
+        <div class="header-icon-box"><i class="fa-duotone fa-presentation-screen"></i></div>
+        <div>
+            <h1 style="margin:0; font-size: 1.1rem; font-weight: 600;">Slider Management</h1>
+            <p style="margin:0; font-size: 12px; opacity: 0.4;">จัดการรูปภาพสไลด์แบนเนอร์หน้าแรก</p>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <div style="font-size: 18px; margin-bottom: 20px; font-weight: 500; text-align: left;"><i class="fa-light fa-plus-circle" style="color:var(--main-red);"></i> เพิ่มแบนเนอร์ใหม่</div>
+        
+        <div class="upload-area" id="drop-zone" onclick="document.getElementById('file-input').click()">
+            <img id="view-preview" style="display:none;">
+            <div class="upload-placeholder" id="placeholder-box">
+                <i class="fa-duotone fa-image-plus"></i>
+                <span>คลิกเพื่ออัปโหลดรูปภาพ</span>
+            </div>
+        </div>
+        <input type="file" id="file-input" hidden accept="image/*" onchange="handleFile(this, 'new')">
+        <input type="hidden" id="url-storage">
+
+        <div class="input-group">
+            <label>Link (URL) เมื่อกดรูปภาพ</label>
+            <input type="text" id="link-input" placeholder="https://...">
+        </div>
+        <button class="btn-submit-red" onclick="saveBanner()">เพิ่มข้อมูลลงระบบ</button>
+    </div>
+
+    <div class="admin-card" style="max-width: 900px;">
+        <div style="font-size: 18px; margin-bottom: 20px; text-align: left;">แบนเนอร์ทั้งหมด</div>
+        <div style="overflow-x: auto;">
+            <table class="banner-table">
+                <thead>
+                    <tr>
+                        <th width="80">ลำดับ</th>
+                        <th>พรีวิวรูปภาพ</th>
+                        <th width="150">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="banner-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="edit-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h3 style="margin-top:0; font-weight: 500; font-size: 18px;">แก้ไขรูปภาพ</h3>
+            <div class="upload-area" style="height: 140px; border-style: solid; border-width: 1px;" onclick="document.getElementById('edit-file').click()">
+                <img id="edit-preview-img">
+            </div>
+            <input type="file" id="edit-file" hidden accept="image/*" onchange="handleFile(this, 'edit')">
+            <input type="hidden" id="edit-url-storage">
+            
+            <button class="btn-submit-red" style="margin-top:10px;" onclick="confirmEdit()">อัปเดตข้อมูล</button>
+            <p onclick="closeModal()" style="cursor:pointer; margin-top:15px; color:#444; font-size: 13px;">ยกเลิก</p>
+        </div>
+    </div>
+
+    <script>
+        let bannerDB = JSON.parse(localStorage.getItem('my_banners')) || [];
+        let currentEditId = null;
+
+        function handleFile(input, mode) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const base64 = e.target.result;
+                    if (mode === 'new') {
+                        document.getElementById('url-storage').value = base64;
+                        document.getElementById('view-preview').src = base64;
+                        document.getElementById('view-preview').style.display = 'block';
+                        document.getElementById('placeholder-box').style.display = 'none';
+                    } else {
+                        document.getElementById('edit-url-storage').value = base64;
+                        document.getElementById('edit-preview-img').src = base64;
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function saveBanner() {
+            const img = document.getElementById('url-storage').value;
+            const link = document.getElementById('link-input').value;
+            if(!img) return Swal.fire('Error', 'กรุณาอัปโหลดรูปภาพ', 'error');
+
+            bannerDB.push({ id: Date.now(), url: img, link: link });
+            localStorage.setItem('my_banners', JSON.stringify(bannerDB));
+            Swal.fire({ title: 'สำเร็จ!', icon: 'success', timer: 1000, showConfirmButton: false }).then(() => location.reload());
+        }
+
+        function renderList() {
+            const body = document.getElementById('banner-body');
+            body.innerHTML = bannerDB.map((b, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td><img src="${b.url}" class="img-thumb"></td>
+                    <td>
+                        <button onclick="openEdit(${b.id}, '${b.url}')" style="background:#111; color:#fff; border:1px solid #333; padding:8px 12px; border-radius:8px; cursor:pointer;"><i class="fa-light fa-pen-to-square"></i></button>
+                        <button onclick="deleteBanner(${b.id})" style="background:#111; color:#fff; border:1px solid #333; padding:8px 12px; border-radius:8px; cursor:pointer; margin-left:5px;"><i class="fa-light fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openEdit(id, url) {
+            currentEditId = id;
+            document.getElementById('edit-modal').style.display = 'flex';
+            document.getElementById('edit-preview-img').src = url;
+            document.getElementById('edit-url-storage').value = url;
+        }
+
+        function closeModal() { document.getElementById('edit-modal').style.display = 'none'; }
+
+        function confirmEdit() {
+            const newImg = document.getElementById('edit-url-storage').value;
+            bannerDB = bannerDB.map(x => x.id === currentEditId ? {...x, url: newImg} : x);
+            localStorage.setItem('my_banners', JSON.stringify(bannerDB));
+            location.reload();
+        }
+
+        function deleteBanner(id) {
+            Swal.fire({
+                title: 'ยืนยันการลบ?',
+                text: "คุณจะไม่สามารถกู้คืนภาพนี้ได้!",
+                icon: 'warning',
+                showCancelButton: true,
+                background: '#000',
+                color: '#fff',
+                confirmButtonColor: '#ff0000',
+                confirmButtonText: 'ลบข้อมูล',
+                cancelButtonText: 'ยกเลิก'
+            }).then((res) => {
+                if (res.isConfirmed) {
+                    bannerDB = bannerDB.filter(x => x.id !== id);
+                    localStorage.setItem('my_banners', JSON.stringify(bannerDB));
+                    location.reload();
+                }
+            });
+        }
+
+        function applyTheme() {
+            const main = localStorage.getItem('main-color') || '#ff0000';
+            const ui = localStorage.getItem('ui-color') || '#000000';
+            const font = localStorage.getItem('font-color') || '#ffffff';
+            document.documentElement.style.setProperty('--main-red', main);
+            document.documentElement.style.setProperty('--bg-black', ui);
+            document.documentElement.style.setProperty('--card-bg', ui);
+            document.documentElement.style.setProperty('--text-color', font);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme();
+            renderList();
+        });
+    </script>
+</body>
+</html>
